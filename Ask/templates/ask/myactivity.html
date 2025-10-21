@@ -1,0 +1,1383 @@
+{% extends 'Ask/basic.html' %}
+
+{% block title %} Ask - My Activity {% endblock %}
+
+{% block css %}
+<style>
+    /* Cleaned up and organized CSS, removed duplicates and conflicts */
+    /* Main content styling - matching profile.html */
+    .main-content {
+        margin-left: 80px;
+        min-height: 100vh;
+        padding: 40px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding: 25px 35px;
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 20px;
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    /* Search container - matching profile.html */
+    .search-container {
+        position: relative;
+        max-width: 400px;
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 30px;
+        padding: 12px 45px 12px 20px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+    }
+
+    .search-input::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .search-btn {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    /* Tab navigation - updated to match profile.html card style */
+    .tab-navigation {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 20px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        display: flex;
+        gap: 10px;
+    }
+
+    .tab-btn {
+        flex: 1;
+        background: rgba(26, 26, 26, 0.6);
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        padding: 15px 25px;
+        border-radius: 12px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+
+    .tab-btn:hover {
+        color: var(--text-primary);
+        background: rgba(60, 60, 60, 0.8);
+        transform: translateY(-1px);
+    }
+
+    .tab-btn.active {
+        background: var(--accent-gradient);
+        color: white;
+        border-color: var(--accent-blue);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    /* Content area - matching profile.html */
+    .content-area {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        min-height: 400px;
+    }
+
+    /* Tab content */
+    .tab-content {
+        display: none;
+    }
+
+    .tab-content.active {
+        display: block;
+    }
+
+    /* Post cards - matching profile.html */
+    .post-card {
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .post-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border-color: rgba(30, 144, 255, 0.3);
+    }
+
+    /* Post header - matching profile.html */
+    .post-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .post-author {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .author-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        color: white;
+        box-shadow: 0 3px 10px rgba(30, 144, 255, 0.3);
+    }
+
+    .author-info h3 {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .post-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .post-category {
+        background: rgba(30, 144, 255, 0.2);
+        color: var(--accent-blue);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid rgba(30, 144, 255, 0.3);
+    }
+
+    /* Post content - matching profile.html */
+    .post-content {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+    .post-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .post-content p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .post-image {
+        width: 100%;
+        max-width: 400px;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        margin-top: 10px;
+    }
+
+    .post-image:hover {
+        transform: scale(1.02);
+    }
+
+    /* Post actions - matching profile.html */
+    .post-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+
+    .action-btn:hover {
+        color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.liked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.disliked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.saved {
+        color: var(--warning-color);
+    }
+
+    .action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Comments section - matching profile.html */
+    .comments-section {
+        border-top: 1px solid var(--border-color);
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+
+    .comment-item {
+        background: var(--bg-tertiary);
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border-color);
+    }
+
+    .comment-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    .comment-content {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .new-comment {
+        margin-top: 15px;
+    }
+
+    .comment-input {
+        width: 100%;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px;
+        color: var(--text-primary);
+        resize: vertical;
+        min-height: 80px;
+        margin-bottom: 10px;
+        box-sizing: border-box;
+    }
+
+    .comment-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+    }
+
+    .comment-submit {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .comment-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    /* No results - matching profile.html */
+    .no-results {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-secondary);
+    }
+
+    .no-results i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .no-results h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    .no-results p {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    .clear-search {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        margin-top: 15px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .clear-search:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    /* Utility classes - matching profile.html */
+    .author-avatar-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .sr-only {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+
+    .text-muted {
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* Responsive Design - matching profile.html */
+    @media (max-width: 1024px) {
+        .main-content {
+            padding: 30px;
+        }
+
+        .header {
+            flex-direction: column;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .search-container {
+            max-width: none;
+            min-width: auto;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            margin-left: 60px;
+            padding: 20px;
+        }
+
+        .header {
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .tab-navigation {
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+        }
+
+        .post-card {
+            padding: 20px;
+        }
+
+        .post-actions {
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .main-content {
+            padding: 15px;
+        }
+
+        .content-area {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="header">
+        <h1>My Activity</h1>
+        <div class="search-container" role="search">
+            <label class="sr-only" for="search-input">Search posts...</label>
+            <input aria-describedby="search-help" class="search-input" id="search-input"
+                   placeholder="Search saved posts..."
+                   type="text">
+            <button aria-label="Search" class="search-btn" type="button">
+                <i aria-hidden="true" class="fas fa-search"></i>
+            </button>
+            <div class="sr-only" id="search-help">
+                Press Enter or click search button to search for posts
+            </div>
+        </div>
+    </div>
+
+    <nav class="tab-navigation" role="tablist">
+        <button class="tab-btn active" id="liked-tab" onclick="switchTab('liked')">
+            <i class="fas fa-heart"></i> Liked Posts
+        </button>
+        <button class="tab-btn" id="saved-tab" onclick="switchTab('saved')">
+            <i class="fas fa-bookmark"></i> Saved Posts
+        </button>
+        <button class="tab-btn" id="comment-tab" onclick="switchTab('comment')">
+            <i class="fas fa-comments"></i> Commented Posts
+        </button>
+    </nav>
+
+    <div class="tab-content active" id="liked-posts" role="tabpanel" aria-labelledby="liked-tab">
+        <section aria-label="Liked posts feed" aria-live="polite" class="content-area">
+            <div aria-label="Liked posts" id="liked-posts-container" role="feed"></div>
+            <div aria-live="polite" class="no-results" id="liked-no-results" role="status" style="display: none;">
+                <i aria-hidden="true" class="fas fa-heart"></i>
+                <h2>No liked posts found</h2>
+                <p>Posts you like will appear here.</p>
+                <button class="clear-search" onclick="clearSearch()">Clear Search</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="tab-content" id="saved-posts" role="tabpanel" aria-labelledby="saved-tab">
+        <section aria-label="Saved posts feed" aria-live="polite" class="content-area">
+            <div aria-label="Saved posts" id="saved-posts-container" role="feed"></div>
+            <div aria-live="polite" class="no-results" id="saved-no-results" role="status" style="display: none;">
+                <i aria-hidden="true" class="fas fa-bookmark"></i>
+                <h2>No saved posts found</h2>
+                <p>Posts you save will appear here.</p>
+                <button class="clear-search" onclick="clearSearch()">Clear Search</button>
+            </div>
+        </section>
+    </div>
+
+    <div class="tab-content" id="comment-posts" role="tabpanel" aria-labelledby="comment-tab">
+        <section aria-label="Commented posts feed" aria-live="polite" class="content-area">
+            <div aria-label="Commented posts" id="comment-posts-container" role="feed"></div>
+            <div aria-live="polite" class="no-results" id="comment-no-results" role="status" style="display: none;">
+                <i aria-hidden="true" class="fas fa-comments"></i>
+                <h2>No commented posts found</h2>
+                <p>Posts you comment on will appear here.</p>
+                <button class="clear-search" onclick="clearSearch()">Clear Search</button>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script id="liked-posts-data" type="application/json">
+  {{ liked_posts_data|safe }}
+</script>
+<script id="saved-posts-data" type="application/json">
+  {{ saved_posts_data|safe }}
+</script>
+<script id="comment-posts-data" type="application/json">
+  {{ commented_posts_data|safe }}
+</script>
+{% endblock %}
+
+{% block js %}
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+// Global variables - properly initialized
+let currentTab = 'liked';
+let likedPostsData = [];
+let savedPostsData = [];
+let commentPostsData = [];
+let currentPosts = [];
+const likedPosts = new Set();
+const dislikedPosts = new Set();
+const savedPosts = new Set();
+const commentPosts = new Set();
+const commentsData = {};
+let currentPostId = null;
+const likedComments = new Set();
+const dislikedComments = new Set();
+
+document.addEventListener('DOMContentLoaded', function() {
+    try {
+        const likedPostsElement = document.getElementById('liked-posts-data');
+        const savedPostsElement = document.getElementById('saved-posts-data');
+        const commentPostsElement = document.getElementById('comment-posts-data');
+
+        const likedPostsJson = likedPostsElement ? JSON.parse(likedPostsElement.textContent || '[]') : [];
+        const savedPostsJson = savedPostsElement ? JSON.parse(savedPostsElement.textContent || '[]') : [];
+        const commentPostsJson = commentPostsElement ? JSON.parse(commentPostsElement.textContent || '[]') : [];
+
+        // Convert backend data to frontend format
+        likedPostsData = likedPostsJson.map(post => ({
+            id: post.id,
+            author: post.author || 'Anonymous',
+            avatar: (post.author || 'A').slice(0, 2).toUpperCase(),
+            time: formatTimeAgo(new Date(post.created_at)),
+            datetime: post.created_at,
+            title: post.title,
+            content: post.content,
+            image: post.image || null,
+            likes: post.likes || 0,
+            dislikes: post.dislikes || 0,
+            comments: post.comments || 0,
+            category: post.category || 'General'
+        }));
+
+        savedPostsData = savedPostsJson.map(post => ({
+            id: post.id,
+            author: post.author || 'Anonymous',
+            avatar: (post.author || 'A').slice(0, 2).toUpperCase(),
+            time: formatTimeAgo(new Date(post.created_at)),
+            datetime: post.created_at,
+            title: post.title,
+            content: post.content,
+            image: post.image || null,
+            likes: post.likes || 0,
+            dislikes: post.dislikes || 0,
+            comments: post.comments || 0,
+            category: post.category || 'General'
+        }));
+
+        commentPostsData = commentPostsJson.map(post => ({
+            id: post.id,
+            author: post.author || 'Anonymous',
+            avatar: (post.author || 'A').slice(0, 2).toUpperCase(),
+            time: formatTimeAgo(new Date(post.created_at)),
+            datetime: post.created_at,
+            title: post.title,
+            content: post.content,
+            image: post.image || null,
+            likes: post.likes || 0,
+            dislikes: post.dislikes || 0,
+            comments: post.comments || 0,
+            category: post.category || 'General'
+        }));
+
+        likedPostsData.forEach(post => likedPosts.add(post.id));
+        savedPostsData.forEach(post => savedPosts.add(post.id));
+        commentPostsData.forEach(post => commentPosts.add(post.id));
+
+    } catch (error) {
+        console.error('Failed to load posts data from backend:', error);
+        likedPostsData = [];
+        savedPostsData = [];
+        commentPostsData = [];
+    }
+
+    switchTab('liked');
+    initializeSearch();
+});
+
+function formatTimeAgo(date) {
+    if (!(date instanceof Date) || isNaN(date)) {
+        return 'Unknown time';
+    }
+
+    const seconds = Math.floor((new Date() - date) / 1000);
+
+    if (seconds < 60) return 'just now';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+    if (seconds < 2592000) return `${Math.floor(seconds / 86400)} days ago`;
+    if (seconds < 31536000) return `${Math.floor(seconds / 2592000)} months ago`;
+    return `${Math.floor(seconds / 31536000)} years ago`;
+}
+
+function switchTab(tabName) {
+    // Update tab buttons
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('active');
+        btn.setAttribute('aria-selected', 'false');
+    });
+
+    // Update tab content
+    document.querySelectorAll('.tab-content').forEach(content => {
+        content.classList.remove('active');
+    });
+
+    // Activate selected tab
+    const tabBtn = document.getElementById(tabName + '-tab');
+    const tabContent = document.getElementById(tabName + '-posts');
+
+    if (tabBtn) {
+        tabBtn.classList.add('active');
+        tabBtn.setAttribute('aria-selected', 'true');
+    }
+
+    if (tabContent) {
+        tabContent.classList.add('active');
+    }
+
+    currentTab = tabName;
+
+    // Update search placeholder
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.placeholder = `Search ${tabName} posts...`;
+    }
+
+    // Render appropriate posts
+    if (tabName === 'liked') {
+        currentPosts = [...likedPostsData];
+        renderPosts(currentPosts, 'liked-posts-container', 'liked-no-results');
+    } else if (tabName === 'saved') {
+        currentPosts = [...savedPostsData];
+        renderPosts(currentPosts, 'saved-posts-container', 'saved-no-results');
+    } else if (tabName === 'comment') {
+        currentPosts = [...commentPostsData];
+        renderPosts(currentPosts, 'comment-posts-container', 'comment-no-results');
+    }
+}
+
+function initializeSearch() {
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.querySelector('.search-btn');
+
+    if (!searchInput || !searchBtn) return;
+
+    searchBtn.addEventListener('click', function() {
+        const query = searchInput.value.trim();
+        performSearch(query);
+    });
+
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const query = this.value.trim();
+            performSearch(query);
+        }
+    });
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        performSearch(query);
+    });
+}
+
+function performSearch(query) {
+    let sourceData = currentTab === 'liked' ? likedPostsData :
+                    currentTab === 'saved' ? savedPostsData :
+                    commentPostsData;
+
+    if (!query) {
+        currentPosts = [...sourceData];
+    } else {
+        currentPosts = sourceData.filter(post =>
+            post.title.toLowerCase().includes(query.toLowerCase()) ||
+            post.content.toLowerCase().includes(query.toLowerCase()) ||
+            post.author.toLowerCase().includes(query.toLowerCase()) ||
+            post.category.toLowerCase().includes(query.toLowerCase())
+        );
+    }
+
+    const containerId = currentTab === 'liked' ? 'liked-posts-container' :
+                       currentTab === 'saved' ? 'saved-posts-container' :
+                       'comment-posts-container';
+
+    const noResultsId = currentTab === 'liked' ? 'liked-no-results' :
+                       currentTab === 'saved' ? 'saved-no-results' :
+                       'comment-no-results';
+
+    renderPosts(currentPosts, containerId, noResultsId);
+}
+
+function clearSearch() {
+    const searchInput = document.getElementById('search-input');
+    if (searchInput) {
+        searchInput.value = '';
+        performSearch('');
+    }
+}
+
+function renderPosts(posts, containerId, noResultsId) {
+    const container = document.getElementById(containerId);
+    const noResults = document.getElementById(noResultsId);
+
+    if (!container) return;
+
+    if (posts.length === 0) {
+        container.innerHTML = '';
+        if (noResults) noResults.style.display = 'block';
+        return;
+    }
+
+    if (noResults) noResults.style.display = 'none';
+
+    container.innerHTML = posts.map(post => `
+        <article aria-labelledby="post-title-${post.id}" class="post-card" role="article">
+            <header class="post-header">
+                <div class="post-author">
+                    ${post.author !== 'Anonymous' ?
+                        `<a href="/Ask/viewprofile/${post.author}" class="author-avatar-link" tabindex="0" aria-label="View profile of ${post.author}">
+                            <div aria-hidden="true" class="author-avatar">${post.avatar}</div>
+                        </a>` :
+                        `<div class="author-avatar">${post.avatar}</div>`
+                    }
+                    <div class="author-info">
+                        ${post.author !== 'Anonymous' ?
+                            `<a href="/Ask/viewprofile/${post.author}" class="author-avatar-link" tabindex="0" aria-label="View profile of ${post.author}">
+                                <h3 class="author-name">${post.author}</h3>
+                            </a>` :
+                            `<h3 class="author-name">${post.author}</h3>`
+                        }
+                        <time class="post-time" datetime="${post.datetime}">${post.time}</time>
+                    </div>
+                </div>
+                <span aria-label="Category: ${post.category}" class="post-category">${post.category}</span>
+            </header>
+            <div class="post-content">
+                <h2 class="post-title" id="post-title-${post.id}">${post.title}</h2>
+                <p>${post.content}</p>
+                ${post.image ? `
+                    <a href="${post.image}" target="_blank" rel="noopener noreferrer">
+                        <img src="${post.image}" alt="Post image" class="post-image">
+                    </a>
+                ` : ""}
+            </div>
+            <footer aria-label="Post actions" class="post-actions" role="group">
+                <button aria-label="Like this post. Current likes: ${post.likes}" aria-pressed="${likedPosts.has(post.id)}"
+                        class="action-btn like-btn ${likedPosts.has(post.id) ? 'liked' : ''}"
+                        data-post-id="${post.id}">
+                    <i aria-hidden="true" class="${likedPosts.has(post.id) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                    <span>${post.likes}</span>
+                </button>
+
+                <button aria-label="Dislike this post. Current dislikes: ${post.dislikes}" aria-pressed="${dislikedPosts.has(post.id)}"
+                        class="action-btn dislike-btn ${dislikedPosts.has(post.id) ? 'disliked' : ''}"
+                        data-post-id="${post.id}">
+                    <i aria-hidden="true" class="${dislikedPosts.has(post.id) ? 'fas' : 'far'} fa-thumbs-down"></i>
+                    <span>${post.dislikes}</span>
+                </button>
+
+                <button aria-label="View comments. Current comments: ${post.comments}"
+                        class="action-btn comment-btn"
+                        onclick="toggleComments(${post.id}, this)">
+                    <i aria-hidden="true" class="fas fa-comment"></i>
+                    <span>${post.comments}</span>
+                </button>
+
+                <button aria-label="Save this post" aria-pressed="${savedPosts.has(post.id)}"
+                        class="action-btn save-btn ${savedPosts.has(post.id) ? 'saved' : ''}"
+                        data-post-id="${post.id}">
+                    <i aria-hidden="true" class="${savedPosts.has(post.id) ? 'fas' : 'far'} fa-bookmark"></i>
+                </button>
+            </footer>
+            <div class="comments-section" id="comments-section-${post.id}" style="display:none;">
+                <div id="commentsList-${post.id}"></div>
+                <div class="new-comment">
+                    <textarea class="comment-input" id="newCommentText-${post.id}" placeholder="Write a comment..."></textarea>
+                    <button class="comment-submit" onclick="postComment(${post.id})">Post Comment</button>
+                </div>
+            </div>
+        </article>
+    `).join('');
+
+    initializePostActions();
+}
+
+function initializePostActions() {
+    document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = parseInt(this.getAttribute('data-post-id'));
+            if (!isNaN(postId)) {
+                toggleLike(this, postId);
+            }
+        });
+    });
+
+    document.querySelectorAll('.dislike-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = parseInt(this.getAttribute('data-post-id'));
+            if (!isNaN(postId)) {
+                toggleDislike(this, postId);
+            }
+        });
+    });
+
+    document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = parseInt(this.getAttribute('data-post-id'));
+            if (!isNaN(postId)) {
+                toggleSave(this, postId);
+            }
+        });
+    });
+}
+
+function toggleLike(btn, postId) {
+    const dislikeBtn = document.querySelector(`.dislike-btn[data-post-id="${postId}"]`);
+
+    btn.disabled = true;
+    if (dislikeBtn) dislikeBtn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'like' })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) {
+                likedPosts.add(postId);
+            } else {
+                likedPosts.delete(postId);
+            }
+            if (dislikedPosts.has(postId) && data.dislikes_count < (dislikeBtn ? parseInt(dislikeBtn.querySelector('span').textContent) : 0)) {
+                dislikedPosts.delete(postId);
+            }
+
+            updateLikeButtonUI(btn, postId, data.likes_count, data.active);
+            if (dislikeBtn) {
+                updateDislikeButtonUI(dislikeBtn, postId, data.dislikes_count, dislikedPosts.has(postId));
+                dislikeBtn.disabled = false;
+            }
+            showNotification(data.message || (data.active ? 'Like added' : 'Like removed'), 'success');
+            performSearch(document.getElementById('search-input').value.trim());
+        } else {
+            showNotification(data.message || 'Could not update like status. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling like:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function toggleDislike(btn, postId) {
+    const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+
+    btn.disabled = true;
+    if (likeBtn) likeBtn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'dislike' })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) {
+                dislikedPosts.add(postId);
+            } else {
+                dislikedPosts.delete(postId);
+            }
+            if (likedPosts.has(postId) && data.likes_count < (likeBtn ? parseInt(likeBtn.querySelector('span').textContent) : 0)) {
+                likedPosts.delete(postId);
+            }
+
+            updateDislikeButtonUI(btn, postId, data.dislikes_count, data.active);
+            if (likeBtn) {
+                updateLikeButtonUI(likeBtn, postId, data.likes_count, likedPosts.has(postId));
+                likeBtn.disabled = false;
+            }
+            showNotification(data.message || (data.active ? 'Dislike added' : 'Dislike removed'), 'success');
+            performSearch(document.getElementById('search-input').value.trim());
+        } else {
+            showNotification(data.message || 'Could not update dislike status. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling dislike:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function toggleSave(btn, postId) {
+    btn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'save' })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) {
+                savedPosts.add(postId);
+            } else {
+                savedPosts.delete(postId);
+            }
+
+            updateSaveButtonUI(btn, postId, data.active);
+            showNotification(data.message || (data.active ? 'Post saved' : 'Post unsaved'), 'success');
+            performSearch(document.getElementById('search-input').value.trim());
+        } else {
+            showNotification(data.message || 'Could not update save status. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling save:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function updateLikeButtonUI(btn, postId, likesCount, isActive) {
+    const icon = btn.querySelector('i');
+    const countSpan = btn.querySelector('span');
+
+    if (isActive) {
+        btn.classList.add('liked');
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        btn.setAttribute('aria-pressed', 'true');
+    } else {
+        btn.classList.remove('liked');
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        btn.setAttribute('aria-pressed', 'false');
+    }
+
+    countSpan.textContent = likesCount;
+}
+
+function updateDislikeButtonUI(btn, postId, dislikesCount, isActive) {
+    const icon = btn.querySelector('i');
+    const countSpan = btn.querySelector('span');
+
+    if (isActive) {
+        btn.classList.add('disliked');
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        btn.setAttribute('aria-pressed', 'true');
+    } else {
+        btn.classList.remove('disliked');
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        btn.setAttribute('aria-pressed', 'false');
+    }
+
+    countSpan.textContent = dislikesCount;
+}
+
+function updateSaveButtonUI(btn, postId, isActive) {
+    const icon = btn.querySelector('i');
+
+    if (isActive) {
+        btn.classList.add('saved');
+        icon.classList.remove('far');
+        icon.classList.add('fas');
+        btn.setAttribute('aria-pressed', 'true');
+    } else {
+        btn.classList.remove('saved');
+        icon.classList.remove('fas');
+        icon.classList.add('far');
+        btn.setAttribute('aria-pressed', 'false');
+    }
+}
+
+function toggleComments(postId, btn) {
+    const section = document.getElementById(`comments-section-${postId}`);
+    if (!section) {
+        console.warn(`No comments section found for post ${postId}`);
+        return;
+    }
+    if (section.style.display === "none" || section.style.display === "") {
+        section.style.display = "block";
+        loadComments(postId);
+    } else {
+        section.style.display = "none";
+    }
+}
+
+async function loadComments(postId) {
+    const container = document.getElementById(`commentsList-${postId}`);
+    if (!container) return;
+    container.innerHTML = `<p style="text-align:center;">Loading comments...</p>`;
+    try {
+        const response = await fetch(`/Ask/post/${postId}/comments/`);
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+
+        if (!data.comments || data.comments.length === 0) {
+            container.innerHTML = `<p style="text-align:center;">No comments yet. Be the first to comment!</p>`;
+            return;
+        }
+
+        container.innerHTML = data.comments.map(c => `
+            <div class="comment-item" id="comment-${c.id}">
+                <div class="author-info">
+                    <strong>${c.author || 'Anonymous'}</strong>
+                    <time class="comment-time" datetime="${c.created_at}">
+                        ${formatTimeAgo(new Date(c.created_at))}
+                    </time>
+                </div>
+                <div class="comment-content">${c.content}</div>
+                <div class="comment-actions">
+                    <button
+                        aria-label="Like this comment. Current likes: ${c.likes}"
+                        aria-pressed="${likedComments.has(c.id)}"
+                        class="comment-like-btn action-btn ${likedComments.has(c.id) ? 'liked' : ''}"
+                        onclick="toggleCommentReaction(${c.id}, 'like')"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="${likedComments.has(c.id) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                        <span>${c.likes}</span>
+                    </button>
+
+                    <button
+                        aria-label="Dislike this comment. Current dislikes: ${c.dislikes}"
+                        aria-pressed="${dislikedComments.has(c.id)}"
+                        class="comment-dislike-btn action-btn ${dislikedComments.has(c.id) ? 'disliked' : ''}"
+                        onclick="toggleCommentReaction(${c.id}, 'dislike')"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="${dislikedComments.has(c.id) ? 'fas' : 'far'} fa-thumbs-down"></i>
+                        <span>${c.dislikes}</span>
+                    </button>
+
+                    ${c.can_delete ? `
+                    <button
+                        aria-label="Delete this comment"
+                        class="comment-delete-btn action-btn"
+                        onclick="deleteComment(${c.id}, ${postId})"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="fas fa-trash-alt"></i>
+                    </button>` : ''}
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        container.innerHTML = `<p style="text-align:center; color:red;">Failed to load comments</p>`;
+        console.error(err);
+    }
+}
+
+function toggleCommentReaction(commentId, type) {
+    const likeBtn = document.querySelector(`.comment-like-btn[data-comment-id="${commentId}"]`);
+    const dislikeBtn = document.querySelector(`.comment-dislike-btn[data-comment-id="${commentId}"]`);
+
+    if (likeBtn) likeBtn.disabled = true;
+    if (dislikeBtn) dislikeBtn.disabled = true;
+
+    fetch(`/Ask/comment/${commentId}/${type}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ action: type })
+    })
+    .then(response => {
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        return response.json();
+    })
+    .then(data => {
+        if (data.status === 'success') {
+            if (type === 'like') {
+                if (data.active) likedComments.add(commentId);
+                else likedComments.delete(commentId);
+                dislikedComments.delete(commentId); // Ensure only one reaction
+            } else if (type === 'dislike') {
+                if (data.active) dislikedComments.add(commentId);
+                else dislikedComments.delete(commentId);
+                likedComments.delete(commentId); // Ensure only one reaction
+            }
+
+            updateCommentUI(commentId, data.likes_count, data.dislikes_count);
+            showNotification(data.message || 'Updated', 'success');
+        } else {
+            showNotification(data.message || 'Could not update reaction', 'error');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showNotification('Unexpected error', 'error');
+    })
+    .finally(() => {
+        if (likeBtn) likeBtn.disabled = false;
+        if (dislikeBtn) dislikeBtn.disabled = false;
+    });
+}
+
+function updateCommentUI(commentId, likesCount, dislikesCount) {
+    const likeBtn = document.querySelector(`.comment-like-btn[data-comment-id="${commentId}"]`);
+    const dislikeBtn = document.querySelector(`.comment-dislike-btn[data-comment-id="${commentId}"]`);
+
+    if (likeBtn) {
+        const icon = likeBtn.querySelector('i');
+        likeBtn.querySelector('span').textContent = likesCount;
+        const isLiked = likedComments.has(commentId);
+        likeBtn.classList.toggle('liked', isLiked);
+        icon.classList.toggle('fas', isLiked);
+        icon.classList.toggle('far', !isLiked);
+        likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+    }
+
+    if (dislikeBtn) {
+        const icon = dislikeBtn.querySelector('i');
+        dislikeBtn.querySelector('span').textContent = dislikesCount;
+        const isDisliked = dislikedComments.has(commentId);
+        dislikeBtn.classList.toggle('disliked', isDisliked);
+        icon.classList.toggle('fas', isDisliked);
+        icon.classList.toggle('far', !isDisliked);
+        dislikeBtn.setAttribute('aria-pressed', isDisliked ? 'true' : 'false');
+    }
+}
+
+async function postComment(postId) {
+    const textarea = document.getElementById(`newCommentText-${postId}`);
+    if (!textarea) return;
+    const content = textarea.value.trim();
+    if (!content) return showNotification('Comment cannot be empty', 'error');
+
+    try {
+        const response = await fetch(`/Ask/post/${postId}/comment/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: new URLSearchParams({ content })
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        textarea.value = '';
+
+        await loadComments(postId);
+
+        const commentCountSpan = document.querySelector(`.comment-btn[onclick*="${postId}"] span`);
+        if (commentCountSpan) {
+            commentCountSpan.textContent = parseInt(commentCountSpan.textContent, 10) + 1;
+        }
+
+        showNotification('Comment posted successfully', 'success');
+    } catch (err) {
+        showNotification('Error posting comment', 'error');
+        console.error(err);
+    }
+}
+
+async function deleteComment(commentId, postId) {
+    if (!confirm("Are you sure you want to delete this comment?")) return;
+
+    try {
+        const response = await fetch(`/Ask/comment/${commentId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+
+        if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            const commentElement = document.getElementById(`comment-${commentId}`);
+            if (commentElement) commentElement.remove();
+
+            const commentCountSpan = document.querySelector(`.comment-btn[onclick*="${postId}"] span`);
+            if (commentCountSpan) {
+                commentCountSpan.textContent = Math.max(0, parseInt(commentCountSpan.textContent, 10) - 1);
+            }
+
+            showNotification('Comment deleted successfully', 'success');
+        } else {
+            showNotification(data.message || 'Failed to delete comment', 'error');
+        }
+    } catch (err) {
+        console.error(err);
+        showNotification('An unexpected error occurred', 'error');
+    }
+}
+
+function showNotification(message, type = 'info') {
+    const existingNotification = document.querySelector('.notification-toast');
+    if (existingNotification) {
+        existingNotification.remove();
+    }
+
+    const notification = document.createElement('div');
+    notification.className = 'notification-toast';
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? 'rgba(34,197,94,0.9)'
+                        : (type === 'error' ? 'rgba(239,68,68,0.95)' : 'rgba(30,144,255,0.9)')};
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        backdrop-filter: blur(10px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 3000;
+        font-weight: 500;
+        max-width: 350px;
+        animation: slideIn 0.3s ease;
+    `;
+
+    if (!document.getElementById('notification-styles')) {
+        const style = document.createElement('style');
+        style.id = 'notification-styles';
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    notification.textContent = message;
+    document.body.appendChild(notification);
+
+    setTimeout(() => {
+        notification.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.parentNode.removeChild(notification);
+            }
+        }, 300);
+    }, 3000);
+}
+</script>
+{% endblock %}

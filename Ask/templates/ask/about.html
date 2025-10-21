@@ -1,0 +1,197 @@
+{% extends 'Ask/prelogin_basic.html' %}
+{% block title %}About - Ask{% endblock %}
+{% block content %}
+<div class="about-container">
+    <div class="about-card">
+        <h1>About Ask</h1>
+        <div class="about-content">
+            <p>Welcome to <strong>Ask</strong>, your premier knowledge community platform where curiosity meets collaboration.</p>
+            
+            <h2>Our Mission</h2>
+            <p>We believe that knowledge grows when shared. Our mission is to create a vibrant ecosystem where individuals can ask questions, share insights, and learn from each other's experiences.</p>
+            
+            <h2>What We Offer</h2>
+            <ul>
+                <li><i class="fas fa-question-circle"></i> <strong>Question & Answer Platform:</strong> Get help from our community of experts</li>
+                <li><i class="fas fa-users"></i> <strong>Community Driven:</strong> Connect with like-minded individuals</li>
+                <li><i class="fas fa-graduation-cap"></i> <strong>Learning Resources:</strong> Access curated content and tutorials</li>
+                <li><i class="fas fa-star"></i> <strong>Expert Insights:</strong> Learn from industry professionals</li>
+            </ul>
+            
+            <h2>Why Choose Ask?</h2>
+            <p>Our platform stands out because we prioritize quality, community, and continuous learning. Whether you're a beginner seeking guidance or an expert ready to share knowledge, Ask provides the perfect environment for growth.</p>
+            
+            <div class="cta-section">
+                <h3>Ready to join our community?</h3>
+                <p>Start your journey with Ask today and become part of a thriving knowledge ecosystem.</p>
+                <a href="{% url 'home' %}" class="cta-button">Get Started</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .about-container {
+        padding: 40px 20px;
+        max-width: 900px;
+        margin: 0 auto;
+        min-height: calc(100vh - 80px);
+        display: flex;
+        align-items: center;
+    }
+    
+    .about-card {
+        background: rgba(26, 26, 26, 0.9);
+        border: 1px solid var(--border-color);
+        border-radius: 24px;
+        padding: 60px 50px;
+        backdrop-filter: blur(20px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        animation: slideUp 0.8s ease;
+    }
+    
+    .about-card h1 {
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+        font-size: 42px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+    
+    .about-content p {
+        font-size: 16px;
+        line-height: 1.8;
+        color: var(--text-secondary);
+        margin-bottom: 24px;
+    }
+    
+    .about-content h2 {
+        color: var(--text-primary);
+        font-size: 24px;
+        font-weight: 600;
+        margin: 32px 0 16px 0;
+        position: relative;
+    }
+    
+    .about-content h2::after {
+        content: '';
+        position: absolute;
+        bottom: -4px;
+        left: 0;
+        width: 50px;
+        height: 3px;
+        background: var(--accent-gradient);
+        border-radius: 2px;
+    }
+    
+    .about-content ul {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0;
+    }
+    
+    .about-content ul li {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 16px;
+        padding: 12px;
+        border-radius: 8px;
+        background: rgba(42, 42, 42, 0.3);
+        transition: all 0.3s ease;
+    }
+    
+    .about-content ul li:hover {
+        background: rgba(42, 42, 42, 0.5);
+        transform: translateX(4px);
+    }
+    
+    .about-content ul li i {
+        color: var(--accent-blue);
+        margin-right: 12px;
+        margin-top: 2px;
+        font-size: 16px;
+    }
+    
+    .cta-section {
+        background: rgba(30, 144, 255, 0.1);
+        border: 1px solid rgba(30, 144, 255, 0.2);
+        border-radius: 16px;
+        padding: 30px;
+        text-align: center;
+        margin-top: 40px;
+    }
+    
+    .cta-section h3 {
+        color: var(--text-primary);
+        font-size: 20px;
+        margin-bottom: 12px;
+    }
+    
+    .cta-section p {
+        margin-bottom: 20px;
+    }
+    
+    .cta-button {
+        display: inline-block;
+        background: var(--accent-gradient);
+        color: white;
+        text-decoration: none;
+        padding: 12px 30px;
+        border-radius: 25px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+    
+    .cta-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4);
+    }
+    
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .about-card {
+            padding: 40px 30px;
+        }
+        
+        .about-card h1 {
+            font-size: 32px;
+        }
+        
+        .about-content h2 {
+            font-size: 20px;
+        }
+        
+        .cta-section {
+            padding: 20px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .about-container {
+            padding: 20px 10px;
+        }
+        
+        .about-card {
+            padding: 30px 20px;
+        }
+        
+        .about-card h1 {
+            font-size: 28px;
+        }
+    }
+</style>
+{% endblock %}

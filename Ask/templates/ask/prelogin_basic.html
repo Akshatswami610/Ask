@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>{% block title %}Ask{% endblock %}</title>
+    <!-- Link Tags and Basic Styles -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-blue: #1e90ff;
+            --accent-purple: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #1e90ff 0%, #8b5cf6 100%);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-top: 80px; /* Add padding for fixed navbar */
+        }
+        /* Navbar Styles */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(26, 26, 26, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            padding: 0 40px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: slideDown 0.8s ease;
+            position: fixed;
+        }
+        .navbar-brand {
+            position: absolute;
+            left: 40px;
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .navbar-brand:hover {
+            transform: scale(1.05);
+        }
+        .navbar-nav {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            justify-content: center;
+        }
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            position: relative;
+            padding: 12px 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-link i {
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            transform: translateX(-50%);
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover {
+            color: var(--text-primary);
+            transform: translateY(-2px);
+        }
+        .nav-link:hover::before {
+            width: 100%;
+        }
+        .nav-link:hover i {
+            transform: scale(1.1);
+            color: var(--accent-blue);
+        }
+        .nav-link.active {
+            color: var(--accent-blue);
+        }
+        .nav-link.active::before {
+            width: 100%;
+        }
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        /* Mobile navbar */
+        .navbar-toggle {
+            display: none;
+            position: absolute;
+            right: 40px;
+            background: rgba(42, 42, 42, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 12px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .navbar-toggle:hover {
+            background: rgba(30, 144, 255, 0.2);
+            border-color: var(--accent-blue);
+            transform: scale(1.05);
+        }
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 0 20px;
+                height: 70px;
+            }
+            .navbar-brand {
+                left: 20px;
+                font-size: 24px;
+            }
+            .navbar-toggle {
+                display: block;
+                right: 20px;
+            }
+            .navbar-nav {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: rgba(26, 26, 26, 0.98);
+                backdrop-filter: blur(20px);
+                border-bottom: 1px solid var(--border-color);
+                flex-direction: column;
+                padding: 24px 20px;
+                gap: 20px;
+                transform: translateY(-100%);
+                opacity: 0;
+                visibility: hidden;
+                transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+            .navbar-nav.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+            }
+            .nav-link {
+                width: 100%;
+                text-align: center;
+                padding: 16px 8px;
+                font-size: 16px;
+                justify-content: center;
+            }
+            body {
+                padding-top: 70px;
+            }
+        }
+        @media (max-width: 480px) {
+            .navbar-brand {
+                font-size: 22px;
+            }
+            .nav-link {
+                padding: 14px 8px;
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <a href="{% url 'home' %}" class="navbar-brand">Ask</a>
+        <div class="navbar-nav" id="navbarNav">
+            <a href="{% url 'home' %}" class="nav-link">
+                <i class="fas fa-home"></i><span>Home</span>
+            </a>
+            <a href="{% url 'about' %}" class="nav-link active">
+                <i class="fas fa-info-circle"></i><span>About</span>
+            </a>
+            <a href="{% url 'team' %}" class="nav-link">
+                <i class="fas fa-users"></i><span>Team</span>
+            </a>
+            <a href="{% url 'contact' %}" class="nav-link">
+                <i class="fas fa-envelope"></i><span>Contact Us</span>
+            </a>
+        </div>
+        <button class="navbar-toggle" id="navbarToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+    <script>
+        // Navbar mobile toggle functionality
+        document.getElementById('navbarToggle').addEventListener('click', function() {
+            const nav = document.getElementById('navbarNav');
+            nav.classList.toggle('active');
+            // Change icon
+            const icon = this.querySelector('i');
+            if (nav.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-times');
+            } else {
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            const nav = document.getElementById('navbarNav');
+            const toggle = document.getElementById('navbarToggle');
+            if (!nav.contains(e.target) && !toggle.contains(e.target)) {
+                nav.classList.remove('active');
+                const icon = toggle.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            }
+        });
+
+        // Close mobile menu when clicking on nav links
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                const nav = document.getElementById('navbarNav');
+                const toggle = document.getElementById('navbarToggle');
+                nav.classList.remove('active');
+                const icon = toggle.querySelector('i');
+                icon.classList.remove('fa-times');
+                icon.classList.add('fa-bars');
+            });
+        });
+        document.querySelectorAll('.nav-link').forEach(link => {
+            if (link.href === window.location.href) {
+                link.classList.add('active');
+            } else {
+                link.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

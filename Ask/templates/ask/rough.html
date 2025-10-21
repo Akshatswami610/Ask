@@ -1,0 +1,1427 @@
+{% extends 'Ask/basic.html' %}
+{% block title %} Ask - Home {% endblock %}
+
+{% block css %}
+<style>
+    :root {
+        --bg-primary: #1a1a1a;
+        --bg-secondary: #2a2a2a;
+        --bg-tertiary: #3a3a3a;
+        --text-primary: #ffffff;
+        --text-secondary: #b0b0b0;
+        --border-color: #404040;
+        --accent-blue: #1e90ff;
+        --accent-gradient: linear-gradient(135deg, #1e90ff, #00bfff);
+        --success-color: #28a745;
+        --warning-color: #ffc107;
+        --error-color: #dc3545;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Main Layout */
+    .main-layout {
+        display: grid;
+        grid-template-columns: 1fr 400px;
+        gap: 30px;
+        align-items: start;
+    }
+
+    /* Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+        grid-column: 1 / -1;
+    }
+
+    .page-title {
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+        font-size: 28px;
+        margin: 0;
+    }
+
+    /* Search */
+    .search-container {
+        position: relative;
+        flex-grow: 1;
+        max-width: 450px;
+        margin: 0 30px;
+    }
+
+    .search-input {
+        width: 100%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 30px;
+        padding: 15px 50px 15px 25px;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        background: rgba(26, 26, 26, 0.95);
+    }
+
+    .search-input::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .search-btn {
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    /* Posts Area */
+    .posts-area {
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 20px;
+        padding: 30px;
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* University Announcements Card */
+    .announcements-card {
+        background: rgba(26, 26, 26, 0.8);
+        border-radius: 20px;
+        padding: 25px;
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+        position: sticky;
+        top: 20px;
+        height: fit-content;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+
+    .announcements-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .announcements-title {
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+        font-size: 20px;
+        margin: 0;
+    }
+
+    .announcement-item {
+        background: rgba(42, 42, 42, 0.6);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .announcement-item:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        border-color: rgba(30, 144, 255, 0.3);
+    }
+
+    .announcement-item.urgent::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--error-color);
+    }
+
+    .announcement-priority {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        padding: 3px 8px;
+        border-radius: 12px;
+        margin-bottom: 10px;
+    }
+
+    .announcement-priority.high {
+        background: rgba(220, 53, 69, 0.2);
+        color: var(--error-color);
+    }
+
+    .announcement-priority.medium {
+        background: rgba(255, 193, 7, 0.2);
+        color: var(--warning-color);
+    }
+
+    .announcement-priority.low {
+        background: rgba(40, 167, 69, 0.2);
+        color: var(--success-color);
+    }
+
+    .announcement-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        line-height: 1.4;
+    }
+
+    .announcement-content {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    .announcement-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .announcement-date {
+        color: var(--text-secondary);
+        font-size: 12px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .announcement-source {
+        font-size: 11px;
+        font-weight: 500;
+        background: rgba(30, 144, 255, 0.15);
+        color: var(--accent-blue);
+        padding: 4px 8px;
+        border-radius: 8px;
+    }
+
+    .view-all-btn {
+        display: block;
+        width: 100%;
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        text-align: center;
+        margin-top: 15px;
+    }
+
+    .view-all-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+        text-decoration: none;
+        color: white;
+    }
+
+    /* Post Cards - Keeping original styles */
+    .post-card {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .post-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border-color: rgba(30, 144, 255, 0.3);
+    }
+
+    .post-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .post-author {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .author-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 3px 10px rgba(30, 144, 255, 0.3);
+    }
+
+    .author-info h3 {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .post-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .post-category {
+        background: rgba(30, 144, 255, 0.1);
+        color: var(--accent-blue);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .post-content {
+        margin-bottom: 20px;
+        line-height: 1.7;
+    }
+
+    .post-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .post-content p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .post-image {
+        width: 100%;
+        max-width: 400px;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    .post-image:hover {
+        transform: scale(1.02);
+    }
+
+    .post-actions {
+        display: flex;
+        gap: 25px;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+
+    .action-btn:hover {
+        color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.liked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.saved {
+        color: var(--warning-color);
+    }
+
+    /* Floating Button */
+    .floating-btn {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        width: 65px;
+        height: 65px;
+        background: var(--accent-gradient);
+        border: none;
+        border-radius: 50%;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 6px 25px rgba(30, 144, 255, 0.4);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .floating-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4);
+    }
+
+    /* No Results */
+    .no-results {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--text-secondary);
+    }
+
+    .no-results i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .clear-search {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-top: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .clear-search:hover {
+        transform: scale(1.05);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .post-modal {
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        padding: 30px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        transform: scale(0.9) translateY(20px);
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active .post-modal {
+        transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+        font-size: 24px;
+        font-weight: 700;
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 24px;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+    }
+
+    /* Form Styling - Simplified */
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 100%;
+        background: rgba(42, 42, 42, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 15px;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .btn-primary {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 120px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    /* Utility Classes */
+    .sr-only {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+
+    .text-muted {
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    .category-icon {
+        margin-right: 8px;
+        width: 16px;
+        text-align: center;
+    }
+
+    .author-avatar-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+        .main-layout {
+            grid-template-columns: 1fr 320px;
+            gap: 25px;
+        }
+
+        .announcements-card {
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 968px) {
+        .main-layout {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .announcements-card {
+            position: static;
+            max-height: none;
+            order: -1;
+        }
+
+        .page-header {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .search-container {
+            max-width: 100%;
+            margin: 0;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding: 15px;
+        }
+
+        .posts-area, .announcements-card {
+            padding: 20px;
+        }
+
+        .floating-btn {
+            width: 55px;
+            height: 55px;
+            bottom: 25px;
+            right: 25px;
+        }
+
+        .post-modal {
+            width: 95%;
+            padding: 25px;
+            max-height: 90vh;
+        }
+
+        .modal-actions {
+            flex-direction: column;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="main-layout">
+        <!-- Header spans full width -->
+        <header class="page-header">
+            <h1 class="page-title">Latest Posts</h1>
+            <div class="search-container" role="search">
+                <label class="sr-only" for="search-input">Search doubts, topics, or users</label>
+                <input aria-describedby="search-help" class="search-input" id="search-input"
+                       placeholder="Search doubts, topics, or users..."
+                       type="text">
+                <button aria-label="Search" class="search-btn" type="button">
+                    <i aria-hidden="true" class="fas fa-search"></i>
+                </button>
+                <div class="sr-only" id="search-help">
+                    Press Enter or click search button to search for posts
+                </div>
+            </div>
+        </header>
+
+        <!-- Posts Area -->
+        <section aria-label="Posts feed" aria-live="polite" class="posts-area">
+            <div aria-label="Latest posts" id="posts-container" role="feed"></div>
+            <div aria-live="polite" class="no-results" id="no-results" role="status" style="display: none;">
+                <i aria-hidden="true" class="fas fa-search"></i>
+                <h2>No posts found</h2>
+                <p>Try adjusting your search terms or browse different categories.</p>
+                <button class="clear-search" onclick="clearSearch()">Clear Search</button>
+            </div>
+        </section>
+
+        <!-- University Announcements Card -->
+        <aside class="announcements-card" aria-label="University announcements">
+            <div class="announcements-header">
+                <i class="fas fa-bullhorn" style="color: var(--accent-blue); font-size: 22px;"></i>
+                <h2 class="announcements-title">University Announcements</h2>
+            </div>
+
+            <div class="announcement-item urgent">
+                <div class="announcement-priority high">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    urgent
+                </div>
+                <h3 class="announcement-title">Registration Deadline Extended</h3>
+                <p class="announcement-content">Spring semester registration has been extended until December 15th. Don't miss out on your preferred classes!</p>
+                <div class="announcement-meta">
+                    <div class="announcement-date">
+                        <i class="far fa-clock"></i>
+                        2 hours ago
+                    </div>
+                    <div class="announcement-source">Registrar</div>
+                </div>
+            </div>
+
+            <div class="announcement-item">
+                <div class="announcement-priority medium">
+                    <i class="fas fa-info-circle"></i>
+                    medium
+                </div>
+                <h3 class="announcement-title">Library Extended Hours</h3>
+                <p class="announcement-content">Extended hours during finals week: Open 24/7 from Dec 10-17. Study spaces available on all floors.</p>
+                <div class="announcement-meta">
+                    <div class="announcement-date">
+                        <i class="far fa-clock"></i>
+                        5 hours ago
+                    </div>
+                    <div class="announcement-source">Library</div>
+                </div>
+            </div>
+
+            <div class="announcement-item">
+                <div class="announcement-priority low">
+                    <i class="fas fa-calendar-alt"></i>
+                    event
+                </div>
+                <h3 class="announcement-title">Tech Career Fair 2025</h3>
+                <p class="announcement-content">Join us January 25th for the annual tech career fair. 50+ companies recruiting for internships and full-time positions.</p>
+                <div class="announcement-meta">
+                    <div class="announcement-date">
+                        <i class="far fa-clock"></i>
+                        2 days ago
+                    </div>
+                    <div class="announcement-source">Career Center</div>
+                </div>
+            </div>
+
+            <div class="announcement-item">
+                <div class="announcement-priority medium">
+                    <i class="fas fa-graduation-cap"></i>
+                    academic
+                </div>
+                <h3 class="announcement-title">Final Exam Schedule</h3>
+                <p class="announcement-content">Fall 2024 final exam schedules are now available on the student portal. Check for conflicts immediately.</p>
+                <div class="announcement-meta">
+                    <div class="announcement-date">
+                        <i class="far fa-clock"></i>
+                        3 days ago
+                    </div>
+                    <div class="announcement-source">Academic Affairs</div>
+                </div>
+            </div>
+
+            <a href="#" class="view-all-btn">
+                <i class="fas fa-external-link-alt" style="margin-right: 8px;"></i>
+                View All Announcements
+            </a>
+        </aside>
+    </div>
+
+    <!-- Create post button -->
+    <button aria-label="Create new post" class="floating-btn"
+            onclick="openPostModal()" title="Create new post">
+        <i aria-hidden="true" class="fas fa-plus"></i>
+    </button>
+
+    <!-- Post creation modal -->
+    <div aria-hidden="true" aria-labelledby="modal-title" aria-modal="true" class="modal-overlay"
+         id="postModal" role="dialog">
+        <div class="post-modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="modal-title">Create New Post</h2>
+                <button aria-label="Close modal" class="close-btn"
+                        onclick="closePostModal()" title="Close">
+                    <i aria-hidden="true" class="fas fa-times"></i>
+                </button>
+            </header>
+            <form id="postForm" method="POST" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="postTitle">
+                        <i aria-hidden="true" class="fas fa-heading category-icon"></i>
+                        Title <span aria-label="required">*</span>
+                    </label>
+                    <input
+                            aria-describedby="titleCounter titleError"
+                            class="form-control"
+                            id="postTitle"
+                            maxlength="100"
+                            placeholder="Enter your question or topic..."
+                            required
+                            type="text"
+                    >
+                    <small aria-live="polite" class="text-muted" id="titleCounter">0/100 characters</small>
+                    <div aria-live="assertive" class="error-message" id="titleError" role="alert"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="postCategory">
+                        <i aria-hidden="true" class="fas fa-folder category-icon"></i>
+                        Category <span aria-label="required">*</span>
+                    </label>
+                    <select aria-describedby="categoryError" class="form-control" id="postCategory" required>
+                        <option value="">Select a category...</option>
+                        <option value="programming">General Programming</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="data-structures">Data Structures</option>
+                        <option value="algorithms">Algorithms</option>
+                        <option value="databases">Databases</option>
+                        <option value="software-engineering">Software Engineering</option>
+                    </select>
+                    <div aria-live="assertive" class="error-message" id="categoryError" role="alert"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="postDescription">
+                        <i aria-hidden="true" class="fas fa-align-left category-icon"></i>
+                        Description <span aria-label="required">*</span>
+                    </label>
+                    <textarea
+                            aria-describedby="descriptionCounter descriptionError"
+                            class="form-control form-textarea"
+                            id="postDescription"
+                            maxlength="2000"
+                            placeholder="Describe your doubt or question in detail..."
+                            required
+                    ></textarea>
+                    <small aria-live="polite" class="text-muted" id="descriptionCounter">0/2000 characters</small>
+                    <div aria-live="assertive" class="error-message" id="descriptionError" role="alert"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn-secondary" onclick="closePostModal()" type="button">
+                        Cancel
+                    </button>
+                    <button aria-describedby="submit-help" class="btn-primary" id="submitBtn" type="submit">
+                        <i aria-hidden="true" class="fas fa-paper-plane" style="margin-right: 8px;"></i>
+                        Post Question
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Inject posts data from Django backend -->
+<script id="posts-data" type="application/json">
+{{ posts_data|safe }}
+</script>
+{% endblock %}
+
+{% block js %}
+<script>
+// Utility Functions
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.slice(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+function formatTimeAgo(date) {
+    const now = new Date();
+    const diffInSeconds = Math.floor((now - date) / 1000);
+    if (diffInSeconds < 60) return 'just now';
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+    return `${Math.floor(diffInSeconds / 86400)} days ago`;
+}
+
+// Global Variables
+let samplePosts = [];
+let currentPosts = [];
+const likedPosts = new Set();
+const dislikedPosts = new Set();
+const savedPosts = new Set();
+
+// Initialize Everything
+document.addEventListener('DOMContentLoaded', function() {
+    initializePosts();
+    initializeSearch();
+    initializeModal();
+    initializeEventHandlers();
+});
+
+// Post Data Initialization
+function initializePosts() {
+    try {
+        const injectedData = JSON.parse(document.getElementById('posts-data').textContent);
+        samplePosts = injectedData.map(post => ({
+            id: post.id,
+            author: post.author || 'Anonymous',
+            avatar: (post.author || 'A').slice(0, 2).toUpperCase(),
+            time: formatTimeAgo(new Date(post.created_at)),
+            datetime: post.created_at,
+            title: post.title,
+            content: post.content,
+            image: post.image || null,
+            likes: post.likes_count || 0,
+            dislikes: post.dislikes_count || 0,
+            comments: post.comments_count || 0,
+            category: post.category || 'General'
+        }));
+        currentPosts = [...samplePosts];
+    } catch (error) {
+        console.error('Failed to load posts data:', error);
+        samplePosts = [];
+        currentPosts = [];
+    }
+
+    loadUserInteractions().then(() => {
+        renderPosts(currentPosts);
+    }).catch(() => {
+        renderPosts(currentPosts);
+    });
+}
+
+// User Interactions
+function loadUserInteractions() {
+    return fetch('/Ask/user-interactions/', {
+        method: 'GET',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            likedPosts.clear();
+            dislikedPosts.clear();
+            savedPosts.clear();
+            data.liked_posts.forEach(postId => likedPosts.add(postId));
+            data.disliked_posts.forEach(postId => dislikedPosts.add(postId));
+            data.saved_posts.forEach(postId => savedPosts.add(postId));
+        }
+    })
+    .catch(error => {
+        console.error('Error loading user interactions:', error);
+        throw error;
+    });
+}
+
+// Search Functionality
+function initializeSearch() {
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.querySelector('.search-btn');
+
+    if (!searchInput || !searchBtn) return;
+
+    searchBtn.addEventListener('click', () => performSearch(searchInput.value.trim()));
+    searchInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') performSearch(e.target.value.trim());
+    });
+    searchInput.addEventListener('input', (e) => performSearch(e.target.value.trim()));
+}
+
+function performSearch(query) {
+    if (!query) {
+        currentPosts = [...samplePosts];
+        renderPosts(currentPosts);
+        return;
+    }
+
+    const filteredPosts = samplePosts.filter(post =>
+        post.title.toLowerCase().includes(query.toLowerCase()) ||
+        post.content.toLowerCase().includes(query.toLowerCase()) ||
+        post.author.toLowerCase().includes(query.toLowerCase()) ||
+        post.category.toLowerCase().includes(query.toLowerCase())
+    );
+
+    currentPosts = filteredPosts;
+    renderPosts(currentPosts);
+}
+
+function clearSearch() {
+    document.getElementById('search-input').value = '';
+    currentPosts = [...samplePosts];
+    renderPosts(currentPosts);
+}
+
+// Modal Functions
+function initializeModal() {
+    const titleInput = document.getElementById('postTitle');
+    const descriptionInput = document.getElementById('postDescription');
+    const postForm = document.getElementById('postForm');
+
+    if (titleInput) titleInput.addEventListener('input', updateCharacterCount);
+    if (descriptionInput) descriptionInput.addEventListener('input', updateCharacterCount);
+    if (postForm) postForm.addEventListener('submit', handlePostSubmit);
+
+    updateCharacterCount();
+}
+
+function openPostModal() {
+    const modal = document.getElementById('postModal');
+    if (!modal) return;
+
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => {
+        const titleInput = document.getElementById('postTitle');
+        if (titleInput) titleInput.focus();
+    }, 300);
+}
+
+function closePostModal() {
+    const modal = document.getElementById('postModal');
+    if (!modal) return;
+
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'auto';
+    document.getElementById('postForm').reset();
+    updateCharacterCount();
+    clearFormErrors();
+}
+
+// Form Handling
+function updateCharacterCount() {
+    const titleInput = document.getElementById('postTitle');
+    const descriptionInput = document.getElementById('postDescription');
+    const titleCounter = document.getElementById('titleCounter');
+    const descriptionCounter = document.getElementById('descriptionCounter');
+
+    if (titleInput && titleCounter) {
+        titleCounter.textContent = `${titleInput.value.length}/100 characters`;
+    }
+    if (descriptionInput && descriptionCounter) {
+        descriptionCounter.textContent = `${descriptionInput.value.length}/2000 characters`;
+    }
+}
+
+function validateForm() {
+    const titleInput = document.getElementById('postTitle');
+    const categoryInput = document.getElementById('postCategory');
+    const descriptionInput = document.getElementById('postDescription');
+
+    let isValid = true;
+    clearFormErrors();
+
+    if (!titleInput.value.trim()) {
+        showFieldError('titleError', 'Title is required');
+        isValid = false;
+    } else if (titleInput.value.length < 5) {
+        showFieldError('titleError', 'Title must be at least 5 characters long');
+        isValid = false;
+    }
+
+    if (!categoryInput.value) {
+        showFieldError('categoryError', 'Please select a category');
+        isValid = false;
+    }
+
+    if (!descriptionInput.value.trim()) {
+        showFieldError('descriptionError', 'Description is required');
+        isValid = false;
+    } else if (descriptionInput.value.length < 10) {
+        showFieldError('descriptionError', 'Description must be at least 10 characters long');
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+function showFieldError(errorId, message) {
+    const errorElement = document.getElementById(errorId);
+    if (errorElement) errorElement.textContent = message;
+}
+
+function clearFormErrors() {
+    document.querySelectorAll('.error-message').forEach(error => error.textContent = '');
+}
+
+function handlePostSubmit(event) {
+    event.preventDefault();
+    if (!validateForm()) return;
+
+    const title = document.getElementById('postTitle').value.trim();
+    const category = document.getElementById('postCategory').value;
+    const description = document.getElementById('postDescription').value.trim();
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i>Posting...';
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("category", category);
+    formData.append("content", description);
+
+    fetch("/Ask/addpost/", {
+        method: "POST",
+        headers: { "X-CSRFToken": getCookie("csrftoken") },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            const newPost = {
+                id: data.post_id,
+                author: 'You',
+                avatar: 'Y',
+                time: 'just now',
+                datetime: new Date().toISOString(),
+                title: title,
+                content: description,
+                likes: 0,
+                dislikes: 0,
+                comments: 0,
+                category: category
+            };
+
+            samplePosts.unshift(newPost);
+            currentPosts = [...samplePosts];
+            renderPosts(currentPosts);
+            closePostModal();
+            showNotification('Post created successfully!', 'success');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showNotification('Failed to create post. Try again!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        showNotification('An error occurred while creating the post.', 'error');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    });
+}
+
+// Post Rendering
+function renderPosts(posts) {
+    const container = document.getElementById('posts-container');
+    const noResults = document.getElementById('no-results');
+
+    if (!container) return;
+
+    if (posts.length === 0) {
+        container.innerHTML = '';
+        if (noResults) noResults.style.display = 'block';
+        return;
+    }
+
+    if (noResults) noResults.style.display = 'none';
+
+    container.innerHTML = posts.map(post => `
+        <article class="post-card">
+            <header class="post-header">
+                <div class="post-author">
+                    <div class="author-avatar">${post.avatar}</div>
+                    <div class="author-info">
+                        <h3>${post.author}</h3>
+                        <time class="post-time">${post.time}</time>
+                    </div>
+                </div>
+                <span class="post-category">${post.category}</span>
+            </header>
+            <div class="post-content">
+                <h2 class="post-title">${post.title}</h2>
+                <p>${post.content}</p>
+                ${post.image ? `<img src="${post.image}" alt="Post image" class="post-image">` : ''}
+            </div>
+            <footer class="post-actions">
+                <button class="action-btn like-btn ${likedPosts.has(post.id) ? 'liked' : ''}"
+                        data-post-id="${post.id}" onclick="toggleLike(this, ${post.id})">
+                    <i class="${likedPosts.has(post.id) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                    <span>${post.likes}</span>
+                </button>
+                <button class="action-btn dislike-btn ${dislikedPosts.has(post.id) ? 'disliked' : ''}"
+                        data-post-id="${post.id}" onclick="toggleDislike(this, ${post.id})">
+                    <i class="${dislikedPosts.has(post.id) ? 'fas' : 'far'} fa-thumbs-down"></i>
+                    <span>${post.dislikes}</span>
+                </button>
+                <button class="action-btn comment-btn" onclick="toggleComments(${post.id})">
+                    <i class="fas fa-comment"></i>
+                    <span>${post.comments}</span>
+                </button>
+                <button class="action-btn save-btn ${savedPosts.has(post.id) ? 'saved' : ''}"
+                        data-post-id="${post.id}" onclick="toggleSave(this, ${post.id})">
+                    <i class="${savedPosts.has(post.id) ? 'fas' : 'far'} fa-bookmark"></i>
+                </button>
+            </footer>
+        </article>
+    `).join('');
+}
+
+// Post Actions
+function toggleLike(btn, postId) {
+    btn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'like' })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) likedPosts.add(postId);
+            else likedPosts.delete(postId);
+
+            updateButtonUI(btn, data.likes_count, data.active, 'like');
+            showNotification(data.active ? 'Like added' : 'Like removed', 'success');
+        }
+    })
+    .catch(error => console.error('Error:', error))
+    .finally(() => btn.disabled = false);
+}
+
+function toggleDislike(btn, postId) {
+    btn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'dislike' })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) dislikedPosts.add(postId);
+            else dislikedPosts.delete(postId);
+
+            updateButtonUI(btn, data.dislikes_count, data.active, 'dislike');
+            showNotification(data.active ? 'Dislike added' : 'Dislike removed', 'success');
+        }
+    })
+    .catch(error => console.error('Error:', error))
+    .finally(() => btn.disabled = false);
+}
+
+function toggleSave(btn, postId) {
+    btn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'save' })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const icon = btn.querySelector('i');
+            if (data.active) {
+                savedPosts.add(postId);
+                icon.classList.replace('far', 'fas');
+                btn.classList.add('saved');
+                showNotification('Post saved', 'success');
+            } else {
+                savedPosts.delete(postId);
+                icon.classList.replace('fas', 'far');
+                btn.classList.remove('saved');
+                showNotification('Post unsaved', 'success');
+            }
+        }
+    })
+    .catch(error => console.error('Error:', error))
+    .finally(() => btn.disabled = false);
+}
+
+function updateButtonUI(btn, count, isActive, type) {
+    const icon = btn.querySelector('i');
+    const span = btn.querySelector('span');
+
+    span.textContent = count;
+
+    if (isActive) {
+        btn.classList.add(type === 'like' ? 'liked' : 'disliked');
+        icon.classList.replace('far', 'fas');
+    } else {
+        btn.classList.remove(type === 'like' ? 'liked' : 'disliked');
+        icon.classList.replace('fas', 'far');
+    }
+}
+
+// Event Handlers
+function initializeEventHandlers() {
+    document.addEventListener('click', (e) => {
+        if (e.target === document.getElementById('postModal')) {
+            closePostModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            const modal = document.getElementById('postModal');
+            if (modal && modal.classList.contains('active')) {
+                closePostModal();
+            }
+        }
+    });
+}
+
+// Notifications
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? 'var(--success-color)' : type === 'error' ? 'var(--error-color)' : 'var(--accent-blue)'};
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        z-index: 3000;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+    `;
+    notification.textContent = message;
+
+    document.body.appendChild(notification);
+    setTimeout(() => notification.style.transform = 'translateX(0)', 100);
+    setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => document.body.removeChild(notification), 300);
+    }, 3000);
+}
+
+// Placeholder functions for missing features
+function toggleComments(postId) {
+    console.log('Toggle comments for post:', postId);
+}
+</script>
+{% endblock %}

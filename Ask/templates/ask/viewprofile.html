@@ -1,0 +1,674 @@
+{% extends 'Ask/basic.html' %}
+{% block title %} Ask - View Profile {% endblock %}
+
+{% block css %}
+<style>
+    .main-content {
+        margin-left: 80px;
+        min-height: 100vh;
+        padding: 40px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding: 25px 35px;
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 20px;
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    .profile-card {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+
+    .profile-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: 700;
+        color: white;
+        box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4);
+        flex-shrink: 0;
+    }
+
+    .profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .profile-name {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    .profile-bio {
+        font-size: 16px;
+        color: var(--text-secondary);
+        margin-bottom: 30px;
+        line-height: 1.6;
+        min-height: 50px;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .personal-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 50%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 15px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: inherit;
+        box-sizing: border-box;
+    }
+
+    .form-control:disabled {
+        background: rgba(42, 42, 42, 0.6);
+        color: var(--text-secondary);
+    }
+
+    .form-control.readonly {
+        background: rgba(26, 26, 26, 0.4);
+        color: var(--text-secondary);
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+
+    /* My Posts Card */
+    .my-posts-card {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 20px;
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .my-posts-header {
+        padding: 30px 30px 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .my-posts-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .my-posts-title i {
+        color: var(--accent-blue);
+    }
+
+    .posts-content {
+        padding: 30px;
+    }
+
+    .post-card {
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .post-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border-color: rgba(30, 144, 255, 0.3);
+    }
+
+    .post-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .post-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .post-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+    .post-status {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-resolved {
+        background-color: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-pending {
+        background-color: rgba(251, 191, 36, 0.2);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .post-content {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+    .post-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .post-content p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .post-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+
+    .action-btn:hover {
+        color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.liked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.disliked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.saved {
+        color: var(--warning-color);
+    }
+
+    .action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    .empty-state p {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .personal-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header {
+            gap: 30px;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .main-content {
+            margin-left: 60px;
+            padding: 20px;
+        }
+
+        .header {
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            font-size: 40px;
+        }
+
+        .profile-name {
+            font-size: 28px;
+        }
+
+        .my-posts-header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 20px;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .main-content {
+            padding: 15px;
+        }
+
+        .profile-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="header">
+        <h1>View Profile</h1>
+    </div>
+
+    <div class="profile-card">
+        <div class="profile-header">
+            <div class="profile-avatar-large">
+                {{ username.0|upper|default:'U' }}
+            </div>
+            <div class="profile-info">
+                <h2 class="profile-name">{{ username }}</h2>
+                <p class="profile-bio">{{ bio|default:"No bio provided." }}</p>
+
+                <div id="personalInfo" class="personal-info-grid">
+                    <div class="form-group">
+                        <label class="form-label">Student ID</label>
+                        <input type="text" class="form-control readonly" value="{{ view_studentId }}" disabled readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Department</label>
+                        <input type="text" class="form-control readonly" value="{{ view_department }}" disabled readonly>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Year</label>
+                        <input type="text" class="form-control readonly" value="{{ view_year }}" disabled readonly>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="my-posts-card">
+        <div class="my-posts-header">
+            <h3 class="my-posts-title">
+                <i class="fas fa-file-text"></i>
+                Recent Posts
+            </h3>
+        </div>
+
+        <div class="posts-content">
+            <div id="my-posts-container"></div>
+            <div class="empty-state" id="my-posts-empty" style="display: none;">
+                <i class="fas fa-file-text"></i>
+                <h3>No posts found</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ posts_data|json_script:"posts-data" }}
+{% endblock %}
+
+{% block js %}
+<script>
+    let allMyPosts = [];
+
+    function loadMyPostsData() {
+        const scriptElement = document.getElementById('posts-data');
+        let rawData = [];
+        if (scriptElement) {
+            try {
+                rawData = JSON.parse(scriptElement.textContent);
+            } catch(e) {
+                console.error('Failed to parse posts data:', e);
+            }
+        }
+
+        allMyPosts = Array.isArray(rawData) ? rawData.map(post => ({
+            id: post.id,
+            title: post.title || 'Untitled',
+            content: post.content || '',
+            category: post.category || 'General',
+            timestamp: post.created_at || new Date().toISOString(),
+            author: post.author || 'Anonymous',
+            status: (post.status || 'pending').toLowerCase(),
+            likes: parseInt(post.likes_count || 0, 10),
+            dislikes: parseInt(post.dislikes_count || 0, 10),
+            comments: parseInt(post.comments_count || 0, 10),
+            is_liked: post.is_liked || false,
+            is_disliked: post.is_disliked || false,
+            is_saved: post.is_saved || false,
+        })) : [];
+
+        renderMyPosts(allMyPosts);
+    }
+
+    function renderMyPosts(posts) {
+        const container = document.getElementById('my-posts-container');
+        const emptyState = document.getElementById('my-posts-empty');
+
+        if (!posts || posts.length === 0) {
+            container.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        container.innerHTML = posts.map(post => `
+            <article class="post-card" data-status="${post.status}" data-post-id="${post.id}">
+                <header class="post-header">
+                    <div class="post-info">
+                        <span class="post-status status-${post.status}">${capitalize(post.status)}</span>
+                        <time class="post-time" datetime="${post.timestamp}">${timeAgo(new Date(post.timestamp))}</time>
+                    </div>
+                </header>
+                <div class="post-content">
+                    <h2 class="post-title">${escapeHtml(post.title)}</h2>
+                    <p>${escapeHtml(post.content.substring(0, 200))}${post.content.length > 200 ? '...' : ''}</p>
+                </div>
+                <footer class="post-actions" role="group">
+                    <button aria-label="Like this post. Current likes: ${post.likes}" aria-pressed="${post.is_liked}"
+                            class="action-btn like-btn ${post.is_liked ? 'liked' : ''}"
+                            data-post-id="${post.id}">
+                        <i aria-hidden="true" class="fas fa-thumbs-up"></i>
+                        <span>${post.likes}</span>
+                    </button>
+
+                    <button aria-label="Dislike this post. Current dislikes: ${post.dislikes}" aria-pressed="${post.is_disliked}"
+                            class="action-btn dislike-btn ${post.is_disliked ? 'disliked' : ''}"
+                            data-post-id="${post.id}">
+                        <i aria-hidden="true" class="fas fa-thumbs-down"></i>
+                        <span>${post.dislikes}</span>
+                    </button>
+
+                    <button aria-label="View comments. Current comments: ${post.comments}" class="action-btn comment-btn"
+                            onclick="openComments(${post.id})">
+                        <i aria-hidden="true" class="fas fa-comment"></i>
+                        <span>${post.comments}</span>
+                    </button>
+
+                    <button aria-label="Save this post" aria-pressed="${post.is_saved}"
+                            class="action-btn save-btn ${post.is_saved ? 'saved' : ''}"
+                            data-post-id="${post.id}">
+                        <i aria-hidden="true" class="fas fa-bookmark"></i>
+                    </button>
+                </footer>
+            </article>
+        `).join('');
+
+        initializePostActions();
+    }
+
+    function initializePostActions() {
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                toggleReaction(e.currentTarget, 'like');
+            });
+        });
+
+        document.querySelectorAll('.dislike-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                toggleReaction(e.currentTarget, 'dislike');
+            });
+        });
+
+        document.querySelectorAll('.save-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                e.preventDefault();
+                toggleReaction(e.currentTarget, 'save');
+            });
+        });
+    }
+
+    function toggleReaction(btn, action) {
+        btn.disabled = true;
+        fetch(`/Ask/toggle_reaction/${btn.getAttribute('data-post-id')}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ action })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.status === 'success') {
+                if (action === 'like') updateLikeButtonUI(btn, data.likes_count, data.active);
+                if (action === 'dislike') updateDislikeButtonUI(btn, data.dislikes_count, data.active);
+                if (action === 'save') updateSaveButtonUI(btn, data.active);
+                showNotification(data.message || `${action.charAt(0).toUpperCase() + action.slice(1)} ${data.active ? 'added' : 'removed'}`, 'success');
+            } else {
+                showNotification(data.message || `Failed to update ${action}`, 'error');
+            }
+        })
+        .catch(() => showNotification('An unexpected error occurred. Please try again.', 'error'))
+        .finally(() => btn.disabled = false);
+    }
+
+    function updateLikeButtonUI(btn, count, isActive) {
+        btn.classList.toggle('liked', isActive);
+        btn.setAttribute('aria-pressed', isActive);
+        btn.querySelector('span').textContent = count;
+    }
+
+    function updateDislikeButtonUI(btn, count, isActive) {
+        btn.classList.toggle('disliked', isActive);
+        btn.setAttribute('aria-pressed', isActive);
+        btn.querySelector('span').textContent = count;
+    }
+
+    function updateSaveButtonUI(btn, isActive) {
+        btn.classList.toggle('saved', isActive);
+        btn.setAttribute('aria-pressed', isActive);
+    }
+
+    function openComments(postId) {
+        showNotification('Comments feature coming soon!', 'info');
+    }
+
+    function timeAgo(date) {
+        if (!(date instanceof Date) || isNaN(date)) return 'Unknown time';
+        const seconds = Math.floor((new Date() - date) / 1000);
+        if (seconds < 60) return 'just now';
+        if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+        if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+        if (seconds < 2592000) return `${Math.floor(seconds / 86400)} days ago`;
+        if (seconds < 31536000) return `${Math.floor(seconds / 2592000)} months ago`;
+        return `${Math.floor(seconds / 31536000)} years ago`;
+    }
+
+    function capitalize(str) {
+        return str ? str.charAt(0).toUpperCase() + str.slice(1) : '';
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        return text.replace(/[&<>"']/g, m => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[m]));
+    }
+
+    function showNotification(message, type = 'info') {
+        const existing = document.querySelector('.notification-toast');
+        if (existing) existing.remove();
+
+        const notif = document.createElement('div');
+        notif.className = 'notification-toast';
+        notif.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? 'rgba(34,197,94,0.9)' : type === 'error' ? 'rgba(239,68,68,0.95)' : 'rgba(30,144,255,0.9)'};
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 3000;
+            font-weight: 500;
+            max-width: 350px;
+            animation: slideIn 0.3s ease;
+        `;
+
+        if (!document.getElementById('notification-styles')) {
+            const style = document.createElement('style');
+            style.id = 'notification-styles';
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        notif.textContent = message;
+        document.body.appendChild(notif);
+
+        setTimeout(() => {
+            notif.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notif.remove(), 300);
+        }, 3000);
+    }
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            for (const cookie of document.cookie.split(';')) {
+                const c = cookie.trim();
+                if (c.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(c.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMyPostsData);
+</script>
+{% endblock %}

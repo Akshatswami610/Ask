@@ -1,0 +1,1997 @@
+{% extends 'Ask/basic.html' %}
+{% block title %} Ask - Profile {% endblock %}
+
+{% block css %}
+<style>
+    /* Main content styling */
+    .main-content {
+        margin-left: 80px;
+        min-height: 100vh;
+        padding: 40px;
+    }
+
+    .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        padding: 25px 35px;
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 20px;
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .header h1 {
+        font-size: 28px;
+        font-weight: 700;
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    .profile-card {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .profile-header {
+        display: flex;
+        align-items: flex-start;
+        gap: 40px;
+        margin-bottom: 40px;
+    }
+
+    .profile-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: 700;
+        color: white;
+        box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4);
+        flex-shrink: 0;
+    }
+
+    .profile-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .profile-name {
+        font-size: 32px;
+        font-weight: 700;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    .profile-bio {
+        font-size: 16px;
+        color: var(--text-secondary);
+        margin-bottom: 30px;
+        line-height: 1.6;
+        min-height: 50px;
+        padding: 12px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .profile-bio.editable {
+        background: rgba(26, 26, 26, 0.8);
+        border-color: var(--border-color);
+        cursor: text;
+    }
+
+    .profile-bio.editable:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+    }
+
+    .bio-textarea {
+        width: 100%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 12px;
+        color: var(--text-secondary);
+        font-size: 16px;
+        font-family: inherit;
+        line-height: 1.6;
+        resize: vertical;
+        min-height: 50px;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .bio-textarea:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+    }
+
+
+
+    .personal-info-section {
+        margin-top: 30px;
+        padding-top: 30px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .personal-info-section h3 {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 25px;
+        color: var(--text-primary);
+    }
+
+    .personal-info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 50%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 15px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+    }
+
+    .form-control:disabled {
+        background: rgba(42, 42, 42, 0.6);
+        color: var(--text-secondary);
+    }
+
+    .form-control.readonly {
+        background: rgba(26, 26, 26, 0.4);
+        color: var(--text-secondary);
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+
+    .btn {
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary {
+        background: var(--accent-gradient);
+        color: white;
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+    }
+
+    /* My Posts Card Styles */
+    .my-posts-card {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 20px;
+        margin-bottom: 30px;
+        border: 1px solid var(--border-color);
+        backdrop-filter: blur(10px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        overflow: hidden;
+    }
+
+    .my-posts-header {
+        padding: 30px 30px 20px;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .my-posts-title {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .my-posts-title i {
+        color: var(--accent-blue);
+    }
+
+    .search-container {
+        position: relative;
+        max-width: 400px;
+        flex: 1;
+        min-width: 250px;
+    }
+
+    .search-input {
+        width: 100%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 30px;
+        padding: 12px 45px 12px 20px;
+        color: var(--text-primary);
+        font-size: 14px;
+        font-family: inherit;
+        transition: all 0.3s ease;
+        box-sizing: border-box;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+    }
+
+    .search-input::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .search-btn {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    .my-posts-stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        padding: 30px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .my-post-stat-card {
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 12px;
+        padding: 20px;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .my-post-stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .my-post-stat-number {
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--accent-blue);
+        margin-bottom: 5px;
+    }
+
+    .my-post-stat-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        font-weight: 500;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        padding: 0 30px 20px;
+        border-bottom: 1px solid var(--border-color);
+        flex-wrap: wrap;
+    }
+
+    .filter-tab {
+        background: rgba(42, 42, 42, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 25px;
+        padding: 8px 16px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 13px;
+        font-weight: 500;
+    }
+
+    .filter-tab.active,
+    .filter-tab:hover {
+        background: var(--accent-gradient);
+        color: white;
+        border-color: var(--accent-blue);
+        transform: translateY(10px);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    .posts-content {
+        padding: 30px;
+    }
+
+    .post-card {
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+
+    .post-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border-color: rgba(30, 144, 255, 0.3);
+    }
+
+    .post-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .post-info {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .post-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+    .post-status {
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .status-resolved {
+        background-color: rgba(34, 197, 94, 0.2);
+        color: #22c55e;
+        border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-pending {
+        background-color: rgba(251, 191, 36, 0.2);
+        color: #fbbf24;
+        border: 1px solid rgba(251, 191, 36, 0.3);
+    }
+
+    .post-actions-menu {
+        position: relative;
+    }
+
+    .menu-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        padding: 8px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .menu-btn:hover {
+        background: rgba(30, 144, 255, 0.1);
+        color: var(--accent-blue);
+    }
+
+    .dropdown-menu {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        background: rgba(26, 26, 26, 0.95);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        backdrop-filter: blur(15px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        z-index: 1000;
+        min-width: 140px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-10px);
+        transition: all 0.3s ease;
+    }
+
+    .dropdown-menu.show {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+    }
+
+    .dropdown-menu .menu-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 10px 14px;
+        background: none;
+        border: none;
+        color: var(--text-primary);
+        cursor: pointer;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        text-align: left;
+    }
+
+    .dropdown-menu .menu-item:hover {
+        background: rgba(30, 144, 255, 0.1);
+        color: var(--accent-blue);
+    }
+
+    .dropdown-menu .menu-item.delete-item:hover {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+    }
+
+    .post-content {
+        margin-bottom: 15px;
+        line-height: 1.6;
+    }
+
+    .post-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .post-content p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.5;
+    }
+
+    .post-stats {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        font-size: 13px;
+        color: var(--text-secondary);
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .post-stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.3s ease;
+    }
+
+    .post-stat-item:hover {
+        color: var(--accent-blue);
+    }
+
+    /* Added interactive action button styles */
+    .post-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+
+    .action-btn:hover {
+        color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.liked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.disliked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.saved {
+        color: var(--warning-color);
+    }
+
+    .action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Comments styling */
+    .comments-section {
+        border-top: 1px solid var(--border-color);
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+
+    .comment-item {
+        background: var(--bg-tertiary);
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border-color);
+    }
+
+    .author-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .comment-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    .comment-content {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .new-comment {
+        margin-top: 15px;
+    }
+
+    .comment-input {
+        width: 100%;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px;
+        color: var(--text-primary);
+        resize: vertical;
+        min-height: 80px;
+        margin-bottom: 10px;
+    }
+
+    .comment-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+    }
+
+    .comment-submit {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .comment-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    .author-avatar-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .sr-only {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+
+    .text-muted {
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8); /* Increased opacity for darker background */
+        backdrop-filter: blur(5px);
+        z-index: 9999; /* Increased z-index to ensure modal appears above all content */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.show {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .modal {
+        background: #2a2a2a; /* Made background more solid and visible */
+        border: 2px solid #444;
+        border-radius: 16px;
+        padding: 30px;
+        max-width: 400px;
+        width: 90%;
+        transform: scale(0.9);
+        transition: all 0.3s ease;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.9);
+        position: relative; /* Added relative positioning */
+        z-index: 10000; /* Ensure modal content is above overlay */
+    }
+
+    .modal-overlay.show .modal {
+        transform: scale(1);
+    }
+
+    .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+
+    .modal-header .icon {
+        width: 40px;
+        height: 40px;
+        background: rgba(239, 68, 68, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        font-size: 18px;
+    }
+
+    .modal-header h3 {
+        color: var(--text-primary);
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .modal-content {
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 25px;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 12px;
+        justify-content: flex-end;
+    }
+
+    .modal-btn {
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: none;
+        font-size: 14px;
+    }
+
+    .modal-btn.cancel {
+        background: rgba(42, 42, 42, 0.8);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+    }
+
+    .modal-btn.cancel:hover {
+        background: rgba(60, 60, 60, 0.8);
+    }
+
+    .modal-btn.delete {
+        background: #ef4444;
+        color: white;
+    }
+
+    .modal-btn.delete:hover {
+        background: #dc2626;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+    }
+
+    .loading-spinner {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 50px;
+        color: var(--text-secondary);
+    }
+
+    .loading-spinner i {
+        font-size: 24px;
+        margin-right: 10px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: var(--text-secondary);
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .empty-state h3 {
+        font-size: 20px;
+        margin-bottom: 10px;
+        color: var(--text-primary);
+    }
+
+    .empty-state p {
+        font-size: 14px;
+        opacity: 0.8;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .my-posts-stats {
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .personal-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-header {
+            gap: 30px;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .sidebar {
+            width: 60px;
+        }
+
+        .main-content {
+            margin-left: 60px;
+            padding: 20px;
+        }
+
+        .header {
+            flex-direction: column;
+            gap: 20px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+        }
+
+        .profile-header {
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .profile-avatar-large {
+            width: 100px;
+            height: 100px;
+            font-size: 40px;
+        }
+
+        .profile-name {
+            font-size: 28px;
+        }
+
+        .my-posts-header {
+            flex-direction: column;
+            align-items: stretch;
+            padding: 20px;
+        }
+
+        .search-container {
+            max-width: none;
+            min-width: auto;
+        }
+    }
+
+    @media (max-width: 480px) {
+        .main-content {
+            padding: 15px;
+        }
+
+        .profile-card {
+            padding: 20px;
+        }
+
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .my-posts-stats {
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="main-content">
+    <div class="header">
+        <h1>Profile</h1>
+        <button class="btn btn-primary" onclick="toggleEditMode()" id="editButton">
+            <i class="fas fa-edit"></i> Edit Bio
+        </button>
+    </div>
+
+    <div class="profile-card">
+    <div class="profile-header">
+        <div class="profile-avatar-large">
+            {{ username.0|upper|default:'U' }}
+        </div>
+        <div class="profile-info">
+            <h2 class="profile-name" id="displayName">{{ username }}</h2>
+            <div class="profile-bio" id="displayBio">
+                {{ bio|default:"No bio available. Click 'Edit Bio' to add one!" }}
+            </div>
+            <textarea class="bio-textarea" id="bioTextarea" style="display: none;" rows="3"
+                placeholder="Tell us about yourself...">{{ bio }}</textarea>
+
+            <!-- Personal Info moved under bio -->
+            <div id="personalInfo" class="personal-info-grid">
+                <div class="form-group">
+                    <label class="form-label">Student ID</label>
+                    <input type="text" class="form-control readonly" value="{{ view_studentId }}" disabled readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Department</label>
+                    <input type="text" class="form-control readonly" value="{{ view_department }}" disabled readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Year</label>
+                    <input type="text" class="form-control readonly" value="{{ view_year }}" disabled readonly>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <!-- My Posts Card -->
+    <div class="my-posts-card">
+        <div class="my-posts-header">
+            <h3 class="my-posts-title">
+                <i class="fas fa-file-text"></i>
+                My Posts
+            </h3>
+            <div class="search-container">
+                <input type="text" id="mypost-search" class="search-input" placeholder="Search my posts..." autocomplete="off">
+                <button class="search-btn" type="button" onclick="applyMyPostsFilters()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="my-posts-stats">
+            <div class="my-post-stat-card">
+                <div class="my-post-stat-number" id="my-total-posts">0</div>
+                <div class="my-post-stat-label">Total Posts</div>
+            </div>
+            <div class="my-post-stat-card">
+                <div class="my-post-stat-number" id="my-resolved-posts">0</div>
+                <div class="my-post-stat-label">Resolved</div>
+            </div>
+            <div class="my-post-stat-card">
+                <div class="my-post-stat-number" id="my-pending-posts">0</div>
+                <div class="my-post-stat-label">Pending</div>
+            </div>
+            <div class="my-post-stat-card">
+                <div class="my-post-stat-number" id="my-total-likes">0</div>
+                <div class="my-post-stat-label">Total Likes</div>
+            </div>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All Posts</button>
+            <button class="filter-tab" data-filter="resolved">Resolved</button>
+            <button class="filter-tab" data-filter="pending">Pending</button>
+        </div>
+
+        <div class="posts-content">
+            <div id="my-posts-container">
+                <!-- My posts will be rendered here -->
+            </div>
+
+            <div class="empty-state" id="my-posts-empty" style="display: none;">
+                <i class="fas fa-file-text"></i>
+                <h3>No posts found</h3>
+                <p>No posts match your current filter. Try selecting a different filter or create your first post.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirmation modal -->
+<div id="delete-modal" class="modal-overlay">
+    <div class="modal">
+        <div class="modal-header">
+            <div class="icon">
+                <i class="fas fa-trash"></i>
+            </div>
+            <h3>Delete Post</h3>
+        </div>
+        <div class="modal-content">
+            <p id="modal-description">Are you sure you want to delete this post? This action cannot be undone.</p>
+        </div>
+        <div class="modal-actions">
+            <button class="modal-btn cancel" onclick="closeDeleteModal()" type="button">Cancel</button>
+            <button class="modal-btn delete" onclick="confirmDelete()" id="confirm-delete-btn" type="button">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Inject backend data for My Posts -->
+{{ posts_data|json_script:"posts-data" }}
+{% endblock %}
+
+{% block js %}
+<script>
+    // Profile-specific functionality
+    let isEditMode = false;
+
+    // My Posts specific variables
+    let allMyPosts = [];
+    let filteredMyPosts = [];
+    let currentMyPostsFilter = 'all';
+    let postToDelete = null;
+    const likedComments = new Set();
+    const dislikedComments = new Set();
+
+    function toggleEditMode() {
+        const editButton = document.getElementById('editButton');
+        const displayBio = document.getElementById('displayBio');
+        const bioTextarea = document.getElementById('bioTextarea');
+
+        if (!isEditMode) {
+            // Enter edit mode
+            isEditMode = true;
+            displayBio.style.display = 'none';
+            bioTextarea.style.display = 'block';
+            bioTextarea.focus();
+            bioTextarea.value = displayBio.textContent.trim();
+            editButton.innerHTML = '<i class="fas fa-save"></i> Save Bio';
+        } else {
+            // Save mode
+            isEditMode = false;
+            editButton.disabled = true;
+            editButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+
+            const csrftoken = getCookie('csrftoken');
+            fetch("{% url 'update_bio' %}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrftoken
+                },
+                body: JSON.stringify({ bio: bioTextarea.value.trim() })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayBio.textContent = data.bio || "No bio available. Click 'Edit Bio' to add one!";
+                    displayBio.style.display = 'block';
+                    bioTextarea.style.display = 'none';
+                    showNotification('Profile updated successfully!', 'success');
+                } else {
+                    showNotification(data.error || 'Failed to update bio', 'error');
+                    // Revert to edit mode on error
+                    isEditMode = true;
+                    displayBio.style.display = 'none';
+                    bioTextarea.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                console.error('Bio update error:', err);
+                showNotification('Something went wrong!', 'error');
+                // Revert to edit mode on error
+                isEditMode = true;
+                displayBio.style.display = 'none';
+                bioTextarea.style.display = 'block';
+            })
+            .finally(() => {
+                editButton.innerHTML = '<i class="fas fa-edit"></i> Edit Bio';
+                editButton.disabled = false;
+            });
+        }
+    }
+
+    // My Posts specific functions
+    function loadMyPostsData() {
+        try {
+            const scriptElement = document.getElementById('posts-data');
+            let rawData = [];
+
+            if (scriptElement) {
+                try {
+                    rawData = JSON.parse(scriptElement.textContent);
+                } catch(e) {
+                    console.error('Failed to parse posts data:', e);
+                    rawData = [];
+                }
+            } else {
+                console.warn('No posts data found in template');
+                rawData = [];
+            }
+
+            allMyPosts = Array.isArray(rawData) ? rawData.map(post => ({
+                id: post.id,
+                title: post.title || 'Untitled',
+                content: post.content || '',
+                category: post.category || 'General',
+                timestamp: post.created_at || new Date().toISOString(),
+                author: post.author || 'Anonymous',
+                status: (post.status || 'pending').toLowerCase(),
+                likes: parseInt(post.likes_count || 0, 10),
+                dislikes: parseInt(post.dislikes_count || 0, 10), // Added dislikes
+                comments: parseInt(post.comments_count || 0, 10),
+                is_liked: post.is_liked || false, // Added for initial state
+                is_disliked: post.is_disliked || false, // Added for initial state
+                is_saved: post.is_saved || false, // Added for initial state
+            })) : [];
+
+        } catch (e) {
+            console.error('Failed to initialize posts:', e);
+            allMyPosts = [];
+        }
+
+        filteredMyPosts = [...allMyPosts];
+        updateMyPostsStats();
+        renderMyPosts(filteredMyPosts);
+        setupMyPostsFilters();
+        setupMyPostsSearch();
+    }
+
+    function updateMyPostsStats() {
+        const total = allMyPosts.length;
+        const resolved = allMyPosts.filter(p => p.status === 'resolved').length;
+        const pending = allMyPosts.filter(p => p.status === 'pending').length;
+        const totalLikes = allMyPosts.reduce((sum, p) => sum + p.likes, 0);
+
+        document.getElementById('my-total-posts').textContent = total;
+        document.getElementById('my-resolved-posts').textContent = resolved;
+        document.getElementById('my-pending-posts').textContent = pending;
+        document.getElementById('my-total-likes').textContent = totalLikes;
+    }
+
+    function renderMyPosts(posts) {
+        const container = document.getElementById('my-posts-container');
+        const emptyState = document.getElementById('my-posts-empty');
+
+        if (!posts || posts.length === 0) {
+            container.innerHTML = '';
+            emptyState.style.display = 'block';
+            return;
+        }
+
+        emptyState.style.display = 'none';
+        container.innerHTML = posts.map(post => `
+            <article class="post-card" data-status="${post.status}" data-post-id="${post.id}">
+                <header class="post-header">
+                    <div class="post-info">
+                        <span class="post-status status-${post.status}">
+                            ${capitalize(post.status)}
+                        </span>
+                        <time class="post-time" datetime="${post.timestamp}">
+                            ${timeAgo(new Date(post.timestamp))}
+                        </time>
+                    </div>
+                    <div class="post-actions-menu">
+                        <button class="menu-btn" onclick="toggleDropdown(this, ${post.id})">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="dropdown-menu" id="dropdown-${post.id}">
+
+                            <button class="menu-item delete-item" onclick="markPostResolved(${post.id})">
+                                <i class="fas fa-check"></i>
+                                Mark Resolved
+                            </button>
+                            <button class="menu-item delete-item" onclick="showDeleteModal(${post.id})">
+                                <i class="fas fa-trash"></i>
+                                Delete Post
+                            </button>
+                        </div>
+                    </div>
+                </header>
+                <div class="post-content">
+                    <h2 class="post-title">${escapeHtml(post.title)}</h2>
+                    <p>${escapeHtml(post.content.substring(0, 200))}${post.content.length > 200 ? '...' : ''}</p>
+                </div>
+                <footer class="post-actions" role="group">
+                    <button aria-label="Like this post. Current likes: ${post.likes}" aria-pressed="${post.is_liked}"
+                            class="action-btn like-btn ${post.is_liked ? 'liked' : ''}"
+                            data-post-id="${post.id}">
+                        <i aria-hidden="true" class="fas fa-thumbs-up"></i>
+                        <span>${post.likes}</span>
+                    </button>
+
+                    <button aria-label="Dislike this post. Current dislikes: ${post.dislikes}" aria-pressed="${post.is_disliked}"
+                            class="action-btn dislike-btn ${post.is_disliked ? 'disliked' : ''}"
+                            data-post-id="${post.id}">
+                        <i aria-hidden="true" class="fas fa-thumbs-down"></i>
+                        <span>${post.dislikes}</span>
+                    </button>
+
+                    <button aria-label="View comments. Current comments: ${post.comments}"
+                            class="action-btn comment-btn"
+                            onclick="toggleComments(${post.id}, this)">
+                        <i aria-hidden="true" class="fas fa-comment"></i>
+                        <span>${post.comments}</span>
+                    </button>
+
+                    <button aria-label="Save this post" aria-pressed="${post.is_saved}"
+                            class="action-btn save-btn ${post.is_saved ? 'saved' : ''}"
+                            data-post-id="${post.id}">
+                        <i aria-hidden="true" class="fas fa-bookmark"></i>
+                    </button>
+                </footer>
+                <div class="comments-section" id="comments-section-${post.id}" style="display:none;">
+                    <div id="commentsList-${post.id}"></div>
+                    <div class="new-comment">
+                        <textarea id="newCommentText-${post.id}" class="comment-input" placeholder="Write a comment..."></textarea>
+                        <button class="comment-submit" onclick="postComment(${post.id})">Post Comment</button>
+                    </div>
+                </div>
+
+            </article>
+        `).join('');
+
+        initializePostActions();
+    }
+
+    function setupMyPostsFilters() {
+        document.querySelectorAll('.filter-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.filter-tab').forEach(t => {
+                    t.classList.remove('active');
+                });
+                tab.classList.add('active');
+                currentMyPostsFilter = tab.getAttribute('data-filter');
+                applyMyPostsFilters();
+            });
+        });
+    }
+
+    function setupMyPostsSearch() {
+        const searchInput = document.getElementById('mypost-search');
+
+        if (searchInput) {
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    applyMyPostsFilters();
+                }
+            });
+            searchInput.addEventListener('input', debounce(applyMyPostsFilters, 300));
+        }
+    }
+
+    function applyMyPostsFilters() {
+        const searchInput = document.getElementById('mypost-search');
+        const searchQuery = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+        filteredMyPosts = allMyPosts.filter(post => {
+            const matchesStatus = currentMyPostsFilter === 'all' || post.status === currentMyPostsFilter;
+            const matchesSearch = !searchQuery ||
+                post.title.toLowerCase().includes(searchQuery) ||
+                post.content.toLowerCase().includes(searchQuery);
+            return matchesStatus && matchesSearch;
+        });
+
+        renderMyPosts(filteredMyPosts);
+    }
+
+    function toggleDropdown(button, postId) {
+        const dropdown = document.getElementById(`dropdown-${postId}`);
+        if (!dropdown) return;
+
+        const isVisible = dropdown.classList.contains('show');
+        closeAllDropdowns();
+
+        if (!isVisible) {
+            dropdown.classList.add('show');
+        }
+    }
+
+    function closeAllDropdowns() {
+        document.querySelectorAll('.dropdown-menu').forEach(dropdown => {
+            dropdown.classList.remove('show');
+        });
+    }
+
+    function showDeleteModal(postId) {
+        console.log("[v0] showDeleteModal called with postId:", postId);
+
+        const post = allMyPosts.find(p => p.id === postId);
+        if (!post) {
+            console.log("[v0] Post not found for ID:", postId);
+            return;
+        }
+
+        postToDelete = postId;
+        const modalDescription = document.getElementById('modal-description');
+        if (modalDescription) {
+            modalDescription.textContent = `Are you sure you want to delete "${post.title}"? This action cannot be undone.`;
+        }
+
+        const modal = document.getElementById('delete-modal');
+        if (modal) {
+            console.log("[v0] Adding show class to modal");
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        } else {
+            console.log("[v0] Modal element not found");
+        }
+
+        closeAllDropdowns();
+    }
+
+    function closeDeleteModal() {
+        console.log("[v0] closeDeleteModal called");
+
+        const modal = document.getElementById('delete-modal');
+        if (modal) {
+            modal.classList.remove('show');
+            document.body.style.overflow = '';
+        }
+        postToDelete = null;
+    }
+
+    function confirmDelete() {
+        if (!postToDelete) return;
+
+        const csrftoken = getCookie('csrftoken');
+
+        if (!csrftoken) {
+            showNotification('Security token not found. Please refresh the page.', 'error');
+            closeDeleteModal();
+            return;
+        }
+
+        fetch(`/Ask/delete-post/${postToDelete}/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrftoken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Content-Type': 'application/json'
+            },
+            credentials: 'same-origin'
+        })
+        .then(res => {
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+            return res.json();
+        })
+        .then(data => {
+            if (data.status === 'success') {
+                allMyPosts = allMyPosts.filter(p => p.id !== postToDelete);
+                filteredMyPosts = filteredMyPosts.filter(p => p.id !== postToDelete);
+                updateMyPostsStats();
+                renderMyPosts(filteredMyPosts);
+                showNotification(data.message || 'Post deleted successfully', 'success');
+
+                // Update main profile stats
+                const currentCount = parseInt(document.querySelector('.stat-number').textContent);
+                if (currentCount > 0) {
+                    document.querySelector('.stat-number').textContent = currentCount - 1;
+                }
+            } else {
+                showNotification(data.message || 'Failed to delete post', 'error');
+            }
+            closeDeleteModal();
+        })
+        .catch(error => {
+            console.error('Delete error:', error);
+            showNotification('Network error. Post was not deleted.', 'error');
+            closeDeleteModal();
+        });
+    }
+
+    function initializePostActions() {
+        document.querySelectorAll('.like-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const postId = parseInt(this.getAttribute('data-post-id'));
+                toggleLike(this, postId);
+            });
+        });
+
+        document.querySelectorAll('.dislike-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const postId = parseInt(this.getAttribute('data-post-id'));
+                toggleDislike(this, postId);
+            });
+        });
+
+        document.querySelectorAll('.save-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const postId = parseInt(this.getAttribute('data-post-id'));
+                toggleSave(this, postId);
+            });
+        });
+    }
+
+    function toggleLike(btn, postId) {
+        const dislikeBtn = document.querySelector(`.dislike-btn[data-post-id="${postId}"]`);
+
+        btn.disabled = true;
+        if (dislikeBtn) dislikeBtn.disabled = true;
+
+        fetch(`/Ask/toggle_reaction/${postId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ 'action': 'like' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                updateLikeButtonUI(btn, postId, data.likes_count, data.active);
+                if (dislikeBtn) {
+                    updateDislikeButtonUI(dislikeBtn, postId, data.dislikes_count, false);
+                    dislikeBtn.disabled = false;
+                }
+                showNotification(data.message || (data.active ? 'Like added' : 'Like removed'), 'success');
+            } else {
+                showNotification(data.message || 'Could not update like status. Please try again.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling like:', error);
+            showNotification('An unexpected error occurred. Please try again.', 'error');
+        })
+        .finally(() => {
+            btn.disabled = false;
+        });
+    }
+
+    function toggleDislike(btn, postId) {
+        const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+
+        btn.disabled = true;
+        if (likeBtn) likeBtn.disabled = true;
+
+        fetch(`/Ask/toggle_reaction/${postId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ 'action': 'dislike' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                updateDislikeButtonUI(btn, postId, data.dislikes_count, data.active);
+                if (likeBtn) {
+                    updateLikeButtonUI(likeBtn, postId, data.likes_count, false);
+                    likeBtn.disabled = false;
+                }
+                showNotification(data.message || (data.active ? 'Dislike added' : 'Dislike removed'), 'success');
+            } else {
+                showNotification(data.message || 'Could not update dislike status. Please try again.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling dislike:', error);
+            showNotification('An unexpected error occurred. Please try again.', 'error');
+        })
+        .finally(() => {
+            btn.disabled = false;
+        });
+    }
+
+    function toggleSave(btn, postId) {
+        btn.disabled = true;
+
+        fetch(`/Ask/toggle_reaction/${postId}/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ 'action': 'save' })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                updateSaveButtonUI(btn, postId, data.active);
+                showNotification(data.message || (data.active ? 'Post saved' : 'Post unsaved'), 'success');
+            } else {
+                showNotification(data.message || 'Could not update save status. Please try again.', 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Error toggling save:', error);
+            showNotification('An unexpected error occurred. Please try again.', 'error');
+        })
+        .finally(() => {
+            btn.disabled = false;
+        });
+    }
+
+    function updateLikeButtonUI(btn, postId, likesCount, isActive) {
+        const icon = btn.querySelector('i');
+        const countSpan = btn.querySelector('span');
+
+        if (isActive) {
+            btn.classList.add('liked');
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+            btn.setAttribute('aria-pressed', 'true');
+        } else {
+            btn.classList.remove('liked');
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+            btn.setAttribute('aria-pressed', 'false');
+        }
+
+        countSpan.textContent = likesCount;
+    }
+
+    function updateDislikeButtonUI(btn, postId, dislikesCount, isActive) {
+        const icon = btn.querySelector('i');
+        const countSpan = btn.querySelector('span');
+
+        if (isActive) {
+            btn.classList.add('disliked');
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+            btn.setAttribute('aria-pressed', 'true');
+        } else {
+            btn.classList.remove('disliked');
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+            btn.setAttribute('aria-pressed', 'false');
+        }
+
+        countSpan.textContent = dislikesCount;
+    }
+
+    function updateSaveButtonUI(btn, postId, isActive) {
+        const icon = btn.querySelector('i');
+
+        if (isActive) {
+            btn.classList.add('saved');
+            icon.classList.remove('far');
+            icon.classList.add('fas');
+            btn.setAttribute('aria-pressed', 'true');
+        } else {
+            btn.classList.remove('saved');
+            icon.classList.remove('fas');
+            icon.classList.add('far');
+            btn.setAttribute('aria-pressed', 'false');
+        }
+    }
+
+
+
+    // Utility functions
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    function timeAgo(date) {
+        if (!(date instanceof Date) || isNaN(date)) {
+            return 'Unknown time';
+        }
+
+        const seconds = Math.floor((new Date() - date) / 1000);
+
+        if (seconds < 60) return 'just now';
+        if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+        if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+        if (seconds < 2592000) return `${Math.floor(seconds / 86400)} days ago`;
+        if (seconds < 31536000) return `${Math.floor(seconds / 2592000)} months ago`;
+        return `${Math.floor(seconds / 31536000)} years ago`;
+    }
+
+    function capitalize(str) {
+        if (!str) return '';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function escapeHtml(text) {
+        if (!text) return '';
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        };
+        return String(text).replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function showNotification(message, type = 'info') {
+        const existingNotification = document.querySelector('.notification-toast');
+        if (existingNotification) {
+            existingNotification.remove();
+        }
+
+        const notification = document.createElement('div');
+        notification.className = 'notification-toast';
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: ${type === 'success' ? 'rgba(34,197,94,0.9)'
+                            : (type === 'error' ? 'rgba(239,68,68,0.95)' : 'rgba(30,144,255,0.9)')};
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 3000;
+            font-weight: 500;
+            max-width: 350px;
+            animation: slideIn 0.3s ease;
+        `;
+
+        if (!document.getElementById('notification-styles')) {
+            const style = document.createElement('style');
+            style.id = 'notification-styles';
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes slideOut {
+                    from { transform: translateX(0); opacity: 1; }
+                    to { transform: translateX(100%); opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        notification.textContent = message;
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 300);
+        }, 3000);
+    }
+
+    // Helper to get CSRF token
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+
+    // Event listeners and initialization
+    document.addEventListener('DOMContentLoaded', function() {
+        // Load initial posts data for My Posts section
+        loadMyPostsData();
+
+        // Setup click outside for dropdowns
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.post-actions-menu')) {
+                closeAllDropdowns();
+            }
+        });
+
+        // Setup modal click outside
+        const deleteModal = document.getElementById('delete-modal');
+        if (deleteModal) {
+            deleteModal.addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) {
+                    closeDeleteModal();
+                }
+            });
+        }
+
+        // Setup keyboard events
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeDeleteModal();
+                closeAllDropdowns();
+            }
+        });
+
+        // Cancel edit mode on Escape
+        const bioTextarea = document.getElementById('bioTextarea');
+        if (bioTextarea) {
+            bioTextarea.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    const displayBio = document.getElementById('displayBio');
+                    const editButton = document.getElementById('editButton');
+
+                    isEditMode = false;
+                    displayBio.style.display = 'block';
+                    bioTextarea.style.display = 'none';
+                    editButton.innerHTML = '<i class="fas fa-edit"></i> Edit Bio';
+                }
+            });
+        }
+    });
+
+function toggleComments(postId, btn) {
+    const section = document.getElementById(`comments-section-${postId}`);
+    if (section.style.display === "none") {
+        section.style.display = "block";
+        loadComments(postId);
+    } else {
+        section.style.display = "none";
+    }
+}
+
+function formatTimeAgo(date) {
+    if (!(date instanceof Date) || isNaN(date)) {
+        return 'Unknown time';
+    }
+
+    const seconds = Math.floor((new Date() - date) / 1000);
+
+    if (seconds < 60) return 'just now';
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} minutes ago`;
+    if (seconds < 86400) return `${Math.floor(seconds / 3600)} hours ago`;
+    if (seconds < 2592000) return `${Math.floor(seconds / 86400)} days ago`;
+    if (seconds < 31536000) return `${Math.floor(seconds / 2592000)} months ago`;
+    return `${Math.floor(seconds / 31536000)} years ago`;
+}
+
+async function loadComments(postId) {
+    const container = document.getElementById(`commentsList-${postId}`);
+    container.innerHTML = `<p style="text-align:center;">Loading comments...</p>`;
+    try {
+        const response = await fetch(`/Ask/post/${postId}/comments/`);
+        const data = await response.json();
+
+        if (!data.comments || data.comments.length === 0) {
+            container.innerHTML = `<p style="text-align:center;">No comments yet. Be the first to comment!</p>`;
+            return;
+        }
+
+        container.innerHTML = data.comments.map(c => `
+            <div class="comment-item" id="comment-${c.id}">
+                <div class="author-info">
+                    <strong>${c.author || 'Anonymous'}</strong>
+                    <time class="comment-time" datetime="${c.created_at}">
+                        ${formatTimeAgo(new Date(c.created_at))}
+                    </time>
+                </div>
+                <div class="comment-content">${c.content}</div>
+                <div class="comment-actions">
+                    <button
+                        aria-label="Like this comment. Current likes: ${c.likes}"
+                        aria-pressed="${likedComments.has(c.id)}"
+                        class="comment-like-btn action-btn ${likedComments.has(c.id) ? 'liked' : ''}"
+                        onclick="toggleCommentReaction(${c.id}, 'like')"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="${likedComments.has(c.id) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                        <span>${c.likes}</span>
+                    </button>
+
+                    <button
+                        aria-label="Dislike this comment. Current dislikes: ${c.dislikes}"
+                        aria-pressed="${dislikedComments.has(c.id)}"
+                        class="comment-dislike-btn action-btn ${dislikedComments.has(c.id) ? 'disliked' : ''}"
+                        onclick="toggleCommentReaction(${c.id}, 'dislike')"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="${dislikedComments.has(c.id) ? 'fas' : 'far'} fa-thumbs-down"></i>
+                        <span>${c.dislikes}</span>
+                    </button>
+
+                    ${c.can_delete ? `
+                    <button
+                        aria-label="Delete this comment"
+                        class="comment-delete-btn action-btn"
+                        onclick="deleteComment(${c.id}, ${postId})"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="fas fa-trash-alt"></i>
+                    </button>` : ''}
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        container.innerHTML = `<p style="text-align:center; color:red;">Failed to load comments</p>`;
+        console.error(err);
+    }
+}
+
+function toggleCommentReaction(commentId, type) {
+    const likeBtn = document.querySelector(`.comment-like-btn[data-comment-id="${commentId}"]`);
+    const dislikeBtn = document.querySelector(`.comment-dislike-btn[data-comment-id="${commentId}"]`);
+
+    if (likeBtn) likeBtn.disabled = true;
+    if (dislikeBtn) dislikeBtn.disabled = true;
+
+    fetch(`/Ask/comment/${commentId}/${type}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ action: type })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (type === 'like') {
+                if (data.active) likedComments.add(commentId);
+                else likedComments.delete(commentId);
+                dislikedComments.delete(commentId);
+            } else if (type === 'dislike') {
+                if (data.active) dislikedComments.add(commentId);
+                else dislikedComments.delete(commentId);
+                likedComments.delete(commentId);
+            }
+
+            updateCommentUI(commentId, data.likes_count, data.dislikes_count);
+            showNotification(data.message || 'Updated', 'success');
+        } else {
+            showNotification(data.message || 'Could not update reaction', 'error');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showNotification('Unexpected error', 'error');
+    })
+    .finally(() => {
+        if (likeBtn) likeBtn.disabled = false;
+        if (dislikeBtn) dislikeBtn.disabled = false;
+    });
+}
+
+function updateCommentUI(commentId, likesCount, dislikesCount) {
+    const likeBtn = document.querySelector(`.comment-like-btn[data-comment-id="${commentId}"]`);
+    const dislikeBtn = document.querySelector(`.comment-dislike-btn[data-comment-id="${commentId}"]`);
+
+    if (likeBtn) {
+        const icon = likeBtn.querySelector('i');
+        likeBtn.querySelector('span').textContent = likesCount;
+        const isLiked = likedComments.has(commentId);
+        likeBtn.classList.toggle('liked', isLiked);
+        icon.classList.toggle('fas', isLiked);
+        icon.classList.toggle('far', !isLiked);
+        likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+    }
+
+    if (dislikeBtn) {
+        const icon = dislikeBtn.querySelector('i');
+        dislikeBtn.querySelector('span').textContent = dislikesCount;
+        const isDisliked = dislikedComments.has(commentId);
+        dislikeBtn.classList.toggle('disliked', isDisliked);
+        icon.classList.toggle('fas', isDisliked);
+        icon.classList.toggle('far', !isDisliked);
+        dislikeBtn.setAttribute('aria-pressed', isDisliked ? 'true' : 'false');
+    }
+}
+
+async function postComment(postId) {
+    const textarea = document.getElementById(`newCommentText-${postId}`);
+    const content = textarea.value.trim();
+    if (!content) return showNotification('Comment cannot be empty', 'error');
+
+    try {
+        const response = await fetch(`/Ask/post/${postId}/comment/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: new URLSearchParams({ content })
+        });
+
+        if (!response.ok) throw new Error('Failed to post comment');
+        textarea.value = '';
+
+        // reload comment list
+        await loadComments(postId);
+
+        // 🔥 increment comment count in UI
+        const btn = document.querySelector(`.comment-btn[onclick*="${postId}"] span`);
+        if (btn) btn.textContent = parseInt(btn.textContent, 10) + 1;
+
+        showNotification('Comment posted successfully', 'success');
+    } catch (err) {
+        showNotification('Error posting comment', 'error');
+        console.error(err);
+    }
+}
+
+function markPostResolved(postId) {
+    const csrftoken = getCookie('csrftoken');
+    fetch(`/Ask/mark-resolved/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrftoken
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === 'success') {
+            // update UI
+            const postElement = document.querySelector(`[data-post-id="${postId}"] .post-status`);
+            if (postElement) {
+                postElement.textContent = 'Resolved';
+                postElement.classList.remove('status-pending');
+                postElement.classList.add('status-resolved');
+            }
+            showNotification('Post marked as resolved', 'success');
+        } else {
+            showNotification(data.message || 'Failed to mark resolved', 'error');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showNotification('Error updating post status', 'error');
+    });
+}
+
+
+async function deleteComment(commentId, postId) {
+    if (!confirm("Are you sure you want to delete this comment?")) return;
+
+    try {
+        const response = await fetch(`/Ask/comment/${commentId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            document.getElementById(`comment-${commentId}`).remove();
+
+            // 🔥 decrement comment count in UI
+            const btn = document.querySelector(`.comment-btn[onclick*="${postId}"] span`);
+            if (btn) btn.textContent = Math.max(0, parseInt(btn.textContent, 10) - 1);
+
+            showNotification('Comment deleted successfully', 'success');
+        } else {
+            showNotification(data.message || 'Failed to delete comment', 'error');
+        }
+    } catch (err) {
+        console.error(err);
+        showNotification('An unexpected error occurred', 'error');
+    }
+}
+
+</script>
+{% endblock %}

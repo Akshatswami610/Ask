@@ -1,0 +1,1905 @@
+{% extends 'Ask/basic.html' %}
+{% block title %} Ask - Home {% endblock %}
+
+{% block css %}
+<style>
+    :root {
+        --bg-primary: #1a1a1a;
+        --bg-secondary: #2a2a2a;
+        --bg-tertiary: #3a3a3a;
+        --text-primary: #ffffff;
+        --text-secondary: #b0b0b0;
+        --border-color: #404040;
+        --accent-blue: #1e90ff;
+        --accent-gradient: linear-gradient(135deg, #1e90ff, #00bfff);
+        --success-color: #28a745;
+        --warning-color: #ffc107;
+        --error-color: #dc3545;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        line-height: 1.6;
+        min-height: 100vh;
+    }
+
+    .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Search container */
+    .search-container {
+        position: relative;
+        flex-grow: 1;
+        max-width: 450px;
+        margin: 0 30px;
+    }
+
+    .search-input {
+        width: 100%;
+        background: rgba(26, 26, 26, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 30px;
+        padding: 15px 50px 15px 25px;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        background: rgba(26, 26, 26, 0.95);
+    }
+
+    .search-input::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .search-btn {
+        position: absolute;
+        right: 18px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        cursor: pointer;
+        border-radius: 50%;
+        width: 35px;
+        height: 35px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .search-btn:hover {
+        transform: translateY(-50%) scale(1.1);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    /* Header styling */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        gap: 20px;
+    }
+
+    .page-title {
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-weight: 700;
+        font-size: 28px;
+        margin: 0;
+    }
+
+    /* Content area */
+    .content-area {
+        background: rgba(26, 26, 26, 0.6);
+        border-radius: 20px;
+        padding: 30px;
+        min-height: calc(100vh - 140px);
+        backdrop-filter: blur(15px);
+        border: 1px solid var(--border-color);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Post cards */
+    .post-card {
+        background: rgba(42, 42, 42, 0.8);
+        border-radius: 16px;
+        padding: 25px;
+        margin-bottom: 25px;
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .post-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        border-color: rgba(30, 144, 255, 0.3);
+    }
+
+    .post-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+    }
+
+    .post-author {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .author-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: var(--accent-gradient);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        box-shadow: 0 3px 10px rgba(30, 144, 255, 0.3);
+    }
+
+    .author-info h3 {
+        margin: 0;
+        color: var(--text-primary);
+        font-size: 15px;
+        font-weight: 600;
+    }
+
+    .post-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-top: 2px;
+    }
+
+    .post-category {
+        background: rgba(30, 144, 255, 0.1);
+        color: var(--accent-blue);
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .post-content {
+        margin-bottom: 20px;
+        line-height: 1.7;
+    }
+
+    .post-title {
+        color: var(--text-primary);
+        font-size: 16px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+
+    .post-content p {
+        color: var(--text-secondary);
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .post-image {
+        width: 100%;
+        max-width: 400px;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+    }
+
+    .post-image:hover {
+        transform: scale(1.02);
+    }
+
+    .post-actions {
+        display: flex;
+        gap: 25px;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .action-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        padding: 8px 12px;
+        border-radius: 8px;
+    }
+
+    .action-btn:hover {
+        color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .action-btn.liked {
+        color: #ff6b6b;
+    }
+
+    .action-btn.saved {
+        color: var(--warning-color);
+    }
+
+    /* Floating action button */
+    .floating-btn {
+        position: fixed;
+        bottom: 40px;
+        right: 40px;
+        width: 65px;
+        height: 65px;
+        background: var(--accent-gradient);
+        border: none;
+        border-radius: 50%;
+        color: white;
+        font-size: 24px;
+        cursor: pointer;
+        box-shadow: 0 6px 25px rgba(30, 144, 255, 0.4);
+        transition: all 0.3s ease;
+        z-index: 1000;
+    }
+
+    .floating-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(30, 144, 255, 0.4);
+    }
+
+    /* No results state */
+    .no-results {
+        text-align: center;
+        padding: 50px 20px;
+        color: var(--text-secondary);
+    }
+
+    .no-results i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+
+    .clear-search {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        margin-top: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .clear-search:hover {
+        transform: scale(1.05);
+    }
+
+    /* Modal styling */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(5px);
+    }
+
+    .modal-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .post-modal {
+        background: var(--bg-secondary);
+        border-radius: 20px;
+        padding: 30px;
+        width: 90%;
+        max-width: 600px;
+        max-height: 80vh;
+        overflow-y: auto;
+        border: 1px solid var(--border-color);
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        transform: scale(0.9) translateY(20px);
+        transition: all 0.3s ease;
+    }
+
+    .modal-overlay.active .post-modal {
+        transform: scale(1) translateY(0);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+    .modal-title {
+        font-size: 24px;
+        font-weight: 700;
+        background: var(--accent-gradient);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin: 0;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        color: var(--text-secondary);
+        font-size: 24px;
+        cursor: pointer;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.3s ease;
+    }
+
+    .close-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+    }
+
+    /* Form styling */
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 8px;
+        color: var(--text-primary);
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-control {
+        width: 100%;
+        background: rgba(42, 42, 42, 0.8);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 15px;
+        color: var(--text-primary);
+        font-size: 14px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+
+    .form-control:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+        box-shadow: 0 0 0 3px rgba(30, 144, 255, 0.1);
+        background: rgba(42, 42, 42, 0.95);
+    }
+
+    .form-control::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .form-select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+        background-position: right 12px center;
+        background-repeat: no-repeat;
+        background-size: 16px;
+        padding-right: 40px;
+    }
+
+    .form-textarea {
+        min-height: 120px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    /* Image upload styling */
+    .image-upload-container {
+        position: relative;
+        margin-bottom: 25px;
+    }
+
+    .image-upload-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        background: rgba(42, 42, 42, 0.8);
+        border: 2px dashed var(--border-color);
+        border-radius: 12px;
+        padding: 20px;
+        color: var(--text-secondary);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .image-upload-btn:hover {
+        border-color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.05);
+        color: var(--accent-blue);
+    }
+
+    .image-upload-btn.has-image {
+        border-style: solid;
+        border-color: var(--accent-blue);
+        background: rgba(30, 144, 255, 0.1);
+        color: var(--accent-blue);
+    }
+
+    .image-upload-input {
+        position: absolute;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .image-preview {
+        margin-top: 15px;
+        position: relative;
+        display: none;
+    }
+
+    .image-preview.active {
+        display: block;
+    }
+
+    .preview-image {
+        width: 100%;
+        max-height: 300px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+    }
+
+    .remove-image-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(220, 53, 69, 0.8);
+        border: none;
+        color: white;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .remove-image-btn:hover {
+        background: var(--error-color);
+        transform: scale(1.1);
+    }
+
+    .image-upload-help {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 5px;
+        text-align: center;
+    }
+
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 25px;
+    }
+
+    .custom-checkbox {
+        position: relative;
+        display: inline-block;
+    }
+
+    .custom-checkbox input {
+        opacity: 0;
+        position: absolute;
+    }
+
+    .checkbox-checkmark {
+        width: 20px;
+        height: 20px;
+        background: rgba(42, 42, 42, 0.8);
+        border: 2px solid var(--border-color);
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .custom-checkbox input:checked + .checkbox-checkmark {
+        background: var(--accent-gradient);
+        border-color: var(--accent-blue);
+    }
+
+    .checkbox-checkmark i {
+        color: white;
+        font-size: 12px;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .custom-checkbox input:checked + .checkbox-checkmark i {
+        opacity: 1;
+    }
+
+    .checkbox-label {
+        color: var(--text-primary);
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+
+    .modal-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: flex-end;
+        padding-top: 20px;
+        border-top: 1px solid var(--border-color);
+    }
+
+    .btn-secondary {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateY(-1px);
+    }
+
+    .btn-primary {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 12px 25px;
+        border-radius: 10px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 120px;
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+    }
+
+    .category-icon {
+        margin-right: 8px;
+        width: 16px;
+        text-align: center;
+    }
+
+    /* Comments styling */
+    .comments-section {
+        border-top: 1px solid var(--border-color);
+        padding-top: 15px;
+        margin-top: 15px;
+    }
+
+    .comment-item {
+        background: var(--bg-tertiary);
+        border-radius: 10px;
+        padding: 15px;
+        margin-bottom: 15px;
+        border: 1px solid var(--border-color);
+    }
+
+    .author-info {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .comment-time {
+        color: var(--text-secondary);
+        font-size: 12px;
+        margin-left: 10px;
+    }
+
+    .comment-content {
+        color: var(--text-primary);
+        margin-bottom: 10px;
+        line-height: 1.5;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 15px;
+    }
+
+    .new-comment {
+        margin-top: 15px;
+    }
+
+    .comment-input {
+        width: 100%;
+        background: var(--bg-tertiary);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px;
+        color: var(--text-primary);
+        resize: vertical;
+        min-height: 80px;
+        margin-bottom: 10px;
+    }
+
+    .comment-input:focus {
+        outline: none;
+        border-color: var(--accent-blue);
+    }
+
+    .comment-submit {
+        background: var(--accent-gradient);
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .comment-submit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+    }
+
+    .author-avatar-link {
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .sr-only {
+        position: absolute !important;
+        width: 1px !important;
+        height: 1px !important;
+        padding: 0 !important;
+        margin: -1px !important;
+        overflow: hidden !important;
+        clip: rect(0, 0, 0, 0) !important;
+        white-space: nowrap !important;
+        border: 0 !important;
+    }
+
+    .text-muted {
+        color: var(--text-secondary);
+        font-size: 12px;
+    }
+
+    .error-message {
+        color: var(--error-color);
+        font-size: 12px;
+        margin-top: 5px;
+    }
+
+    /* Form input colors */
+    #postForm input,
+    #postForm select,
+    #postForm textarea,
+    #postForm label,
+    #postForm .form-label,
+    .post-modal input,
+    .post-modal select,
+    .post-modal textarea,
+    .post-modal label {
+        color: var(--text-primary);
+    }
+
+    #postForm input::placeholder,
+    #postForm textarea::placeholder {
+        color: var(--text-secondary);
+    }
+
+    .post-modal input,
+    .post-modal select,
+    .post-modal textarea {
+        background-color: var(--bg-secondary);
+        border-color: var(--border-color);
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .search-container {
+            max-width: 100%;
+            margin: 0;
+        }
+
+        .post-card {
+            padding: 20px;
+        }
+
+        .floating-btn {
+            width: 55px;
+            height: 55px;
+            bottom: 25px;
+            right: 25px;
+        }
+
+        .post-modal {
+            width: 95%;
+            padding: 25px;
+            max-height: 90vh;
+        }
+
+        .modal-actions {
+            flex-direction: column;
+        }
+
+        .btn-primary, .btn-secondary {
+            width: 100%;
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <header class="page-header">
+        <h1 class="page-title">Latest Posts</h1>
+        <div class="search-container" role="search">
+            <label class="sr-only" for="search-input">Search doubts, topics, or users</label>
+            <input aria-describedby="search-help" class="search-input" id="search-input"
+                   placeholder="Search doubts, topics, or users..."
+                   type="text">
+            <button aria-label="Search" class="search-btn" type="button">
+                <i aria-hidden="true" class="fas fa-search"></i>
+            </button>
+            <div class="sr-only" id="search-help">
+                Press Enter or click search button to search for posts
+            </div>
+        </div>
+    </header>
+
+    <section aria-label="Posts feed" aria-live="polite" class="content-area">
+        <div aria-label="Latest posts" id="posts-container" role="feed"></div>
+        <div aria-live="polite" class="no-results" id="no-results" role="status" style="display: none;">
+            <i aria-hidden="true" class="fas fa-search"></i>
+            <h2>No posts found</h2>
+            <p>Try adjusting your search terms or browse different categories.</p>
+            <button class="clear-search" onclick="clearSearch()">Clear Search</button>
+        </div>
+    </section>
+
+    <!-- Create post button -->
+    <button aria-label="Create new post" class="floating-btn"
+            onclick="openPostModal()" title="Create new post">
+        <i aria-hidden="true" class="fas fa-plus"></i>
+    </button>
+
+    <!-- Post creation modal -->
+    <div aria-hidden="true" aria-labelledby="modal-title" aria-modal="true" class="modal-overlay"
+         id="postModal" role="dialog">
+        <div class="post-modal">
+            <header class="modal-header">
+                <h2 class="modal-title" id="modal-title">Create New Post</h2>
+                <button aria-label="Close modal" class="close-btn"
+                        onclick="closePostModal()" title="Close">
+                    <i aria-hidden="true" class="fas fa-times"></i>
+                </button>
+            </header>
+            <form id="postForm" method="POST" novalidate>
+                {% csrf_token %}
+                <div class="form-group">
+                    <label class="form-label" for="postTitle">
+                        <i aria-hidden="true" class="fas fa-heading category-icon"></i>
+                        Title <span aria-label="required">*</span>
+                    </label>
+                    <input
+                            aria-describedby="titleCounter titleError"
+                            class="form-control"
+                            id="postTitle"
+                            maxlength="100"
+                            placeholder="Enter your question or topic..."
+                            required
+                            type="text"
+                    >
+                    <small aria-live="polite" class="text-muted" id="titleCounter">0/100 characters</small>
+                    <div aria-live="assertive" class="error-message" id="titleError" role="alert"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="postCategory">
+                        <i aria-hidden="true" class="fas fa-folder category-icon"></i>
+                        Category <span aria-label="required">*</span>
+                    </label>
+                    <select aria-describedby="categoryError" class="form-control form-select" id="postCategory" required>
+                        <option value="">Select a category...</option>
+                        <option value="programming">General Programming</option>
+                        <option value="web-development">Web Development</option>
+                        <option value="mobile-development">Mobile Development</option>
+                        <option value="data-structures">Data Structures</option>
+                        <option value="algorithms">Algorithms</option>
+                        <option value="databases">Databases</option>
+                        <option value="software-engineering">Software Engineering</option>
+                    </select>
+                    <div aria-live="assertive" class="error-message" id="categoryError" role="alert"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="postDescription">
+                        <i aria-hidden="true" class="fas fa-align-left category-icon"></i>
+                        Description <span aria-label="required">*</span>
+                    </label>
+                    <textarea
+                            aria-describedby="descriptionCounter descriptionError"
+                            class="form-control form-textarea"
+                            id="postDescription"
+                            maxlength="2000"
+                            placeholder="Describe your doubt or question in detail. Include any code snippets, error messages, or specific scenarios..."
+                            required
+                    ></textarea>
+                    <small aria-live="polite" class="text-muted" id="descriptionCounter">0/2000 characters</small>
+                    <div aria-live="assertive" class="error-message" id="descriptionError" role="alert"></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">
+                        <i aria-hidden="true" class="fas fa-image category-icon"></i>
+                        Attach Image (Optional)
+                    </label>
+                    <div class="image-upload-container">
+                        <label for="postImage" class="image-upload-btn" id="imageUploadBtn">
+                            <input
+                                type="file"
+                                id="postImage"
+                                name="image"
+                                class="image-upload-input"
+                                accept="image/*"
+                                aria-describedby="image-help"
+                            >
+                            <i class="fas fa-cloud-upload-alt" id="uploadIcon"></i>
+                            <span id="uploadText">Click to upload an image</span>
+                        </label>
+                        <div class="image-upload-help" id="image-help">
+                            Supported formats: JPG, PNG, GIF (Max: 5MB)
+                        </div>
+                        <div class="image-preview" id="imagePreview">
+                            <img id="previewImage" class="preview-image" alt="Image preview">
+                            <button type="button" class="remove-image-btn" id="removeImageBtn" aria-label="Remove image">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div aria-live="assertive" class="error-message" id="imageError" role="alert"></div>
+                    </div>
+                </div>
+
+                <div class="checkbox-container">
+                    <label class="custom-checkbox">
+                        <input aria-describedby="anonymous-help" id="postAnonymously" type="checkbox">
+                        <span aria-hidden="true" class="checkbox-checkmark">
+                            <i class="fas fa-check"></i>
+                        </span>
+                    </label>
+                    <label class="checkbox-label" for="postAnonymously">
+                        <i aria-hidden="true" class="fas fa-user-secret" style="margin-right: 8px;"></i>
+                        Post anonymously
+                    </label>
+                    <div class="sr-only" id="anonymous-help">
+                        When enabled, your username will not be displayed on the post
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn-secondary" onclick="closePostModal()" type="button">
+                        Cancel
+                    </button>
+                    <button aria-describedby="submit-help" class="btn-primary" id="submitBtn" type="submit">
+                        <i aria-hidden="true" class="fas fa-paper-plane" style="margin-right: 8px;"></i>
+                        Post Question
+                    </button>
+                    <div class="sr-only" id="submit-help">
+                        Submit your post to share with the community
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Inject posts data from Django backend -->
+<script id="posts-data" type="application/json">
+{{ posts_data|safe }}
+</script>
+{% endblock %}
+
+{% block js %}
+<script>
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let cookie of cookies) {
+            cookie = cookie.trim();
+            if (cookie.startsWith(name + '=')) {
+                cookieValue = decodeURIComponent(cookie.slice(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+let samplePosts = [];
+let currentPosts = [];
+const likedPosts = new Set();
+const dislikedPosts = new Set();
+const savedPosts = new Set();
+const likedComments = new Set();
+const dislikedComments = new Set();
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeImageUpload();
+    initializePosts();
+    initializeSearch();
+    initializeModal();
+    initializeEventHandlers();
+});
+
+function initializeImageUpload() {
+    const imageInput = document.getElementById('postImage');
+    const imagePreviewContainer = document.getElementById('imagePreview');
+    const previewImage = document.getElementById('previewImage');
+    const removeBtn = document.getElementById('removeImageBtn');
+    const uploadText = document.getElementById('uploadText');
+    const uploadIcon = document.getElementById('uploadIcon');
+
+    if (!imageInput || !imagePreviewContainer || !previewImage || !removeBtn || !uploadText || !uploadIcon) return;
+
+    imageInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File exceeds maximum size of 5MB.');
+            imageInput.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(event) {
+            previewImage.src = event.target.result;
+            imagePreviewContainer.style.display = 'block';
+            uploadText.style.display = 'none';
+            uploadIcon.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    });
+
+    removeBtn.addEventListener('click', function() {
+        previewImage.src = '';
+        imageInput.value = '';
+        imagePreviewContainer.style.display = 'none';
+        uploadText.style.display = 'inline';
+        uploadIcon.style.display = 'inline';
+    });
+
+    previewImage.addEventListener('click', function() {
+        removeBtn.click();
+    });
+}
+
+function initializePosts() {
+    try {
+        const injectedData = JSON.parse(document.getElementById('posts-data').textContent);
+        samplePosts = injectedData.map(post => ({
+            id: post.id,
+            author: post.author || 'Anonymous',
+            avatar: (post.author || 'A').slice(0, 2).toUpperCase(),
+            time: formatTimeAgo(new Date(post.created_at)),
+            datetime: post.created_at,
+            title: post.title,
+            content: post.content,
+            image: post.image || null,
+            likes: post.likes_count || 0,
+            dislikes: post.dislikes_count || 0,
+            comments: post.comments_count || 0,
+            category: post.category || 'General'
+        }));
+        currentPosts = [...samplePosts];
+    } catch (error) {
+        console.error('Failed to load posts data from backend:', error);
+        samplePosts = [];
+        currentPosts = [];
+    }
+
+    loadUserInteractions().then(() => {
+        renderPosts(currentPosts);
+    }).catch(() => {
+        renderPosts(currentPosts);
+    });
+}
+
+function initializeEventHandlers() {
+    document.addEventListener('click', function(e) {
+        const postModal = document.getElementById('postModal');
+        if (e.target === postModal) closePostModal();
+    });
+
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            const postModal = document.getElementById('postModal');
+            if (postModal && postModal.classList.contains('active')) {
+                closePostModal();
+            }
+        }
+    });
+}
+
+function formatTimeAgo(date) {
+    const now = new Date();
+    const diffInSeconds = Math.floor((now - date) / 1000);
+
+    if (diffInSeconds < 60) return 'just now';
+    if (diffInSeconds < 3600) return `${Math.floor(diffInSeconds / 60)} minutes ago`;
+    if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)} hours ago`;
+    return `${Math.floor(diffInSeconds / 86400)} days ago`;
+}
+
+function loadUserInteractions() {
+    return fetch('/Ask/user-interactions/', {
+        method: 'GET',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            likedPosts.clear();
+            dislikedPosts.clear();
+            savedPosts.clear();
+
+            data.liked_posts.forEach(postId => likedPosts.add(postId));
+            data.disliked_posts.forEach(postId => dislikedPosts.add(postId));
+            data.saved_posts.forEach(postId => savedPosts.add(postId));
+        }
+    })
+    .catch(error => {
+        console.error('Error loading user interactions:', error);
+        throw error;
+    });
+}
+
+function handlePostSubmit(event) {
+    event.preventDefault();
+
+    if (!validateForm()) {
+        return;
+    }
+
+    const title = document.getElementById('postTitle').value.trim();
+    const category = document.getElementById('postCategory').value;
+    const description = document.getElementById('postDescription').value.trim();
+    const isAnonymous = document.getElementById('postAnonymously').checked;
+    const imageInput = document.getElementById('postImage');
+    const submitBtn = document.getElementById('submitBtn');
+    const originalText = submitBtn.innerHTML;
+
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i>Posting...';
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("category", category);
+    formData.append("content", description);
+    formData.append("post_anonymously", isAnonymous);
+
+    if (imageInput && imageInput.files.length > 0) {
+        formData.append("image", imageInput.files[0]);
+    }
+
+    fetch("/Ask/addpost/", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": getCookie("csrftoken")
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === "success") {
+            const newPost = {
+                id: data.post_id,
+                author: isAnonymous ? 'Anonymous' : 'You',
+                avatar: isAnonymous ? 'A' : 'Y',
+                time: 'just now',
+                datetime: new Date().toISOString(),
+                title: title,
+                content: description,
+                likes: 0,
+                comments: 0,
+                category: category
+            };
+
+            samplePosts.unshift(newPost);
+            currentPosts = [...samplePosts];
+            renderPosts(currentPosts);
+            closePostModal();
+            showNotification('Post created successfully!', 'success');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+            showNotification('Failed to create post. Try again!', 'error');
+        }
+    })
+    .catch(error => {
+        console.error("Error:", error);
+        showNotification('An error occurred while creating the post.', 'error');
+    })
+    .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
+    });
+}
+
+function initializeSearch() {
+    const searchInput = document.getElementById('search-input');
+    const searchBtn = document.querySelector('.search-btn');
+
+    if (!searchInput || !searchBtn) return;
+
+    searchBtn.addEventListener('click', function() {
+        const query = searchInput.value.trim();
+        performSearch(query);
+    });
+
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            const query = this.value.trim();
+            performSearch(query);
+        }
+    });
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        performSearch(query);
+    });
+}
+
+function performSearch(query) {
+    if (!query) {
+        currentPosts = [...samplePosts];
+        renderPosts(currentPosts);
+        return;
+    }
+
+    const filteredPosts = samplePosts.filter(post =>
+        post.title.toLowerCase().includes(query.toLowerCase()) ||
+        post.content.toLowerCase().includes(query.toLowerCase()) ||
+        post.author.toLowerCase().includes(query.toLowerCase()) ||
+        post.category.toLowerCase().includes(query.toLowerCase())
+    );
+
+    currentPosts = filteredPosts;
+    renderPosts(currentPosts);
+}
+
+function clearSearch() {
+    document.getElementById('search-input').value = '';
+    currentPosts = [...samplePosts];
+    renderPosts(currentPosts);
+}
+
+function initializePostActions() {
+    document.querySelectorAll('.like-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = parseInt(this.getAttribute('data-post-id'));
+            toggleLike(this, postId);
+        });
+    });
+
+    document.querySelectorAll('.dislike-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = parseInt(this.getAttribute('data-post-id'));
+            toggleDislike(this, postId);
+        });
+    });
+
+    document.querySelectorAll('.save-btn').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const postId = parseInt(this.getAttribute('data-post-id'));
+            toggleSave(this, postId);
+        });
+    });
+}
+
+function toggleLike(btn, postId) {
+    const dislikeBtn = document.querySelector(`.dislike-btn[data-post-id="${postId}"]`);
+
+    btn.disabled = true;
+    if (dislikeBtn) dislikeBtn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'like' })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) {
+                likedPosts.add(postId);
+            } else {
+                likedPosts.delete(postId);
+            }
+            if (dislikedPosts.has(postId) && data.dislikes_count < (dislikeBtn ? parseInt(dislikeBtn.querySelector('span').textContent) : 0)) {
+                dislikedPosts.delete(postId);
+            }
+
+            updateLikeButtonUI(btn, postId, data.likes_count, data.active);
+            if (dislikeBtn) {
+                updateDislikeButtonUI(dislikeBtn, postId, data.dislikes_count, dislikedPosts.has(postId));
+                dislikeBtn.disabled = false;
+            }
+            showNotification(data.message || (data.active ? 'Like added' : 'Like removed'), 'success');
+        } else {
+            showNotification(data.message || 'Could not update like status. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling like:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function toggleDislike(btn, postId) {
+    const likeBtn = document.querySelector(`.like-btn[data-post-id="${postId}"]`);
+
+    btn.disabled = true;
+    if (likeBtn) likeBtn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'dislike' })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) {
+                dislikedPosts.add(postId);
+            } else {
+                dislikedPosts.delete(postId);
+            }
+            if (likedPosts.has(postId) && data.likes_count < (likeBtn ? parseInt(likeBtn.querySelector('span').textContent) : 0)) {
+                likedPosts.delete(postId);
+            }
+
+            updateDislikeButtonUI(btn, postId, data.dislikes_count, data.active);
+            if (likeBtn) {
+                updateLikeButtonUI(likeBtn, postId, data.likes_count, likedPosts.has(postId));
+                likeBtn.disabled = false;
+            }
+            showNotification(data.message || (data.active ? 'Dislike added' : 'Dislike removed'), 'success');
+        } else {
+            showNotification(data.message || 'Could not update dislike status. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling dislike:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function toggleSave(btn, postId) {
+    const icon = btn.querySelector('i');
+    btn.disabled = true;
+
+    fetch(`/Ask/toggle_reaction/${postId}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ 'action': 'save' })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (data.active) {
+                savedPosts.add(postId);
+                icon.classList.remove('far');
+                icon.classList.add('fas');
+                btn.classList.add('saved');
+                btn.setAttribute('aria-pressed', 'true');
+                btn.setAttribute('aria-label', 'Unsave this post');
+                showNotification(data.message || 'Post saved', 'success');
+            } else {
+                savedPosts.delete(postId);
+                icon.classList.remove('fas');
+                icon.classList.add('far');
+                btn.classList.remove('saved');
+                btn.setAttribute('aria-pressed', 'false');
+                btn.setAttribute('aria-label', 'Save this post');
+                showNotification(data.message || 'Post unsaved', 'success');
+            }
+        } else {
+            showNotification(data.message || 'Could not update save status. Please try again.', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error toggling save:', error);
+        showNotification('An unexpected error occurred. Please try again.', 'error');
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+}
+
+function updateLikeButtonUI(btn, postId, likesCount, isActive) {
+    const icon = btn.querySelector('i');
+    const countSpan = btn.querySelector('span');
+
+    if (isActive) {
+        btn.classList.add('liked');
+        btn.setAttribute('aria-pressed', 'true');
+        icon.classList.replace('far', 'fas');
+        btn.setAttribute('aria-label', `Unlike this post. Current likes: ${likesCount}`);
+    } else {
+        btn.classList.remove('liked');
+        btn.setAttribute('aria-pressed', 'false');
+        icon.classList.replace('fas', 'far');
+        btn.setAttribute('aria-label', `Like this post. Current likes: ${likesCount}`);
+    }
+    countSpan.textContent = likesCount;
+}
+
+function updateDislikeButtonUI(btn, postId, dislikesCount, isActive) {
+    const icon = btn.querySelector('i');
+    const countSpan = btn.querySelector('span');
+
+    if (isActive) {
+        btn.classList.add('disliked');
+        btn.setAttribute('aria-pressed', 'true');
+        icon.classList.replace('far', 'fas');
+        btn.setAttribute('aria-label', `Remove dislike from this post. Current dislikes: ${dislikesCount}`);
+    } else {
+        btn.classList.remove('disliked');
+        btn.setAttribute('aria-pressed', 'false');
+        icon.classList.replace('fas', 'far');
+        btn.setAttribute('aria-label', `Dislike this post. Current dislikes: ${dislikesCount}`);
+    }
+    countSpan.textContent = dislikesCount;
+}
+
+function showNotification(message, type = 'info') {
+    const notification = document.createElement('div');
+    notification.className = `notification ${type}`;
+    notification.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+        <span>${message}</span>
+    `;
+    notification.style.cssText = `
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: ${type === 'success' ? 'var(--success-color)' : type === 'error' ? 'var(--error-color)' : 'var(--accent-blue)'};
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        z-index: 3000;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transform: translateX(100%);
+        transition: transform 0.3s ease;
+    `;
+    document.body.appendChild(notification);
+    setTimeout(() => {
+        notification.style.transform = 'translateX(0)';
+    }, 100);
+    setTimeout(() => {
+        notification.style.transform = 'translateX(100%)';
+        setTimeout(() => {
+            if (document.body.contains(notification)) {
+                document.body.removeChild(notification);
+            }
+        }, 300);
+    }, 4000);
+}
+
+function openPostModal() {
+    const modal = document.getElementById('postModal');
+    if (!modal) return;
+
+    modal.classList.add('active');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    setTimeout(() => {
+        const titleInput = document.getElementById('postTitle');
+        if (titleInput) titleInput.focus();
+    }, 300);
+}
+
+function closePostModal() {
+    const modal = document.getElementById('postModal');
+    if (!modal) return;
+
+    modal.classList.remove('active');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = 'auto';
+    document.getElementById('postForm').reset();
+    updateCharacterCount();
+    clearFormErrors();
+}
+
+function initializeModal() {
+    const titleInput = document.getElementById('postTitle');
+    const descriptionInput = document.getElementById('postDescription');
+    const postForm = document.getElementById('postForm');
+
+    if (!titleInput || !descriptionInput || !postForm) return;
+
+    titleInput.addEventListener('input', updateCharacterCount);
+    descriptionInput.addEventListener('input', updateCharacterCount);
+    postForm.addEventListener('submit', handlePostSubmit);
+
+    updateCharacterCount();
+}
+
+function updateCharacterCount() {
+    const titleInput = document.getElementById('postTitle');
+    const descriptionInput = document.getElementById('postDescription');
+    const titleCounter = document.getElementById('titleCounter');
+    const descriptionCounter = document.getElementById('descriptionCounter');
+
+    if (!titleInput || !descriptionInput || !titleCounter || !descriptionCounter) return;
+
+    titleCounter.textContent = `${titleInput.value.length}/100 characters`;
+    descriptionCounter.textContent = `${descriptionInput.value.length}/2000 characters`;
+
+    if (titleInput.value.length > 95) {
+        titleCounter.style.color = 'var(--error-color)';
+    } else if (titleInput.value.length > 80) {
+        titleCounter.style.color = 'var(--warning-color)';
+    } else {
+        titleCounter.style.color = 'var(--text-secondary)';
+    }
+
+    if (descriptionInput.value.length > 1950) {
+        descriptionCounter.style.color = 'var(--error-color)';
+    } else if (descriptionInput.value.length > 1800) {
+        descriptionCounter.style.color = 'var(--warning-color)';
+    } else {
+        descriptionCounter.style.color = 'var(--text-secondary)';
+    }
+}
+
+function clearFormErrors() {
+    document.querySelectorAll('.error-message').forEach(error => {
+        error.textContent = '';
+    });
+    document.querySelectorAll('.form-control').forEach(input => {
+        input.setAttribute('aria-invalid', 'false');
+    });
+}
+
+function validateForm() {
+    const titleInput = document.getElementById('postTitle');
+    const categoryInput = document.getElementById('postCategory');
+    const descriptionInput = document.getElementById('postDescription');
+
+    let isValid = true;
+    clearFormErrors();
+
+    if (!titleInput.value.trim()) {
+        showFieldError('titleError', 'Title is required');
+        titleInput.setAttribute('aria-invalid', 'true');
+        isValid = false;
+    } else if (titleInput.value.length < 5) {
+        showFieldError('titleError', 'Title must be at least 5 characters long');
+        titleInput.setAttribute('aria-invalid', 'true');
+        isValid = false;
+    }
+
+    if (!categoryInput.value) {
+        showFieldError('categoryError', 'Please select a category');
+        categoryInput.setAttribute('aria-invalid', 'true');
+        isValid = false;
+    }
+
+    if (!descriptionInput.value.trim()) {
+        showFieldError('descriptionError', 'Description is required');
+        descriptionInput.setAttribute('aria-invalid', 'true');
+        isValid = false;
+    } else if (descriptionInput.value.length < 10) {
+        showFieldError('descriptionError', 'Description must be at least 10 characters long');
+        descriptionInput.setAttribute('aria-invalid', 'true');
+        isValid = false;
+    }
+
+    return isValid;
+}
+
+function showFieldError(errorId, message) {
+    const errorElement = document.getElementById(errorId);
+    if (errorElement) {
+        errorElement.textContent = message;
+    }
+}
+
+function renderPosts(posts) {
+    const container = document.getElementById('posts-container');
+    const noResults = document.getElementById('no-results');
+
+    if (!container) {
+        return;
+    }
+
+    if (posts.length === 0) {
+        container.innerHTML = '<div class="empty-state"><p></p></div>';
+        if (noResults) noResults.style.display = 'block';
+        container.setAttribute('aria-busy', 'false');
+        return;
+    }
+
+    if (noResults) noResults.style.display = 'none';
+
+    container.innerHTML = posts.map(post => `
+    <article aria-labelledby="post-title-${post.id}" class="post-card" role="article">
+        <header class="post-header">
+            <div class="post-author">
+            ${post.author !== 'Anonymous' ?
+                `<a href="viewprofile/${post.author}/" class="author-avatar-link" tabindex="0" aria-label="View profile of ${post.author}">
+                    <div aria-hidden="true" class="author-avatar">${post.avatar}</div>
+                </a>` :
+                `<div class="author-avatar-link non-clickable">
+                    <div aria-hidden="true" class="author-avatar">${post.avatar}</div>
+                </div>`
+            }
+            <div class="author-info">
+            ${post.author !== 'Anonymous' ?
+                `<a href="viewprofile/${post.author}/" class="author-avatar-link" tabindex="0" aria-label="View profile of ${post.author}">
+                    <h3 class="author-name">${post.author}</h3>
+                </a>` :
+                `<h3 class="author-name anonymous-user">${post.author}</h3>`
+            }
+                    <time class="post-time" datetime="${post.datetime}">${post.time}</time>
+                </div>
+            </div>
+            <span aria-label="Category: ${post.category}" class="post-category">${post.category}</span>
+        </header>
+        <div class="post-content">
+            <h2 class="post-title" id="post-title-${post.id}">${post.title}</h2>
+            <p>${post.content}</p>
+            ${post.image ? `
+                <a href="${post.image}" target="_blank" rel="noopener noreferrer">
+                    <img src="${post.image}" alt="Post image" class="post-image">
+                </a>
+            ` : ""}
+        </div>
+
+        <footer aria-label="Post actions" class="post-actions" role="group">
+            <button aria-label="Like this post. Current likes: ${post.likes}" aria-pressed="${likedPosts.has(post.id)}"
+                    class="action-btn like-btn ${likedPosts.has(post.id) ? 'liked' : ''}"
+                    data-post-id="${post.id}">
+                <i aria-hidden="true" class="${likedPosts.has(post.id) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                <span>${post.likes}</span>
+            </button>
+
+            <button aria-label="Dislike this post. Current dislikes: ${post.dislikes}" aria-pressed="${dislikedPosts.has(post.id)}"
+                    class="action-btn dislike-btn ${dislikedPosts.has(post.id) ? 'disliked' : ''}"
+                    data-post-id="${post.id}">
+                <i aria-hidden="true" class="${dislikedPosts.has(post.id) ? 'fas' : 'far'} fa-thumbs-down"></i>
+                <span>${post.dislikes}</span>
+            </button>
+
+            <button aria-label="View comments. Current comments: ${post.comments}"
+                    class="action-btn comment-btn"
+                    onclick="toggleComments(${post.id}, this)">
+                <i aria-hidden="true" class="fas fa-comment"></i>
+                <span>${post.comments}</span>
+            </button>
+
+            <button aria-label="Save this post" aria-pressed="${savedPosts.has(post.id)}"
+                    class="action-btn save-btn ${savedPosts.has(post.id) ? 'saved' : ''}"
+                    data-post-id="${post.id}">
+                <i aria-hidden="true" class="${savedPosts.has(post.id) ? 'fas' : 'far'} fa-bookmark"></i>
+            </button>
+        </footer>
+
+        <div id="comments-section-${post.id}" class="comments-section" style="display: none;">
+            <div class="comments-list" id="commentsList-${post.id}"></div>
+            <div class="new-comment">
+                <textarea class="comment-input" id="newCommentText-${post.id}"
+                          placeholder="Write a comment..."></textarea>
+                <button class="comment-submit" onclick="postComment(${post.id})">
+                    <i class="fas fa-paper-plane"></i> Post Comment
+                </button>
+            </div>
+        </div>
+    </article>
+`).join('');
+
+    container.setAttribute('aria-busy', 'false');
+    initializePostActions();
+}
+
+function toggleComments(postId, btn) {
+    const section = document.getElementById(`comments-section-${postId}`);
+    if (section.style.display === "none") {
+        section.style.display = "block";
+        loadComments(postId);
+    } else {
+        section.style.display = "none";
+    }
+}
+
+async function loadComments(postId) {
+    const container = document.getElementById(`commentsList-${postId}`);
+    container.innerHTML = `<p style="text-align:center;">Loading comments...</p>`;
+    try {
+        const response = await fetch(`/Ask/post/${postId}/comments/`);
+        const data = await response.json();
+
+        if (!data.comments || data.comments.length === 0) {
+            container.innerHTML = `<p style="text-align:center;">No comments yet. Be the first to comment!</p>`;
+            return;
+        }
+
+        container.innerHTML = data.comments.map(c => `
+            <div class="comment-item" id="comment-${c.id}">
+                <div class="author-info">
+                    <strong>${c.author || 'Anonymous'}</strong>
+                    <time class="comment-time" datetime="${c.created_at}">
+                        ${formatTimeAgo(new Date(c.created_at))}
+                    </time>
+                </div>
+                <div class="comment-content">${c.content}</div>
+                <div class="comment-actions">
+                    <button
+                        aria-label="Like this comment. Current likes: ${c.likes}"
+                        aria-pressed="${likedComments.has(c.id)}"
+                        class="comment-like-btn action-btn ${likedComments.has(c.id) ? 'liked' : ''}"
+                        onclick="toggleCommentReaction(${c.id}, 'like')"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="${likedComments.has(c.id) ? 'fas' : 'far'} fa-thumbs-up"></i>
+                        <span>${c.likes}</span>
+                    </button>
+
+                    <button
+                        aria-label="Dislike this comment. Current dislikes: ${c.dislikes}"
+                        aria-pressed="${dislikedComments.has(c.id)}"
+                        class="comment-dislike-btn action-btn ${dislikedComments.has(c.id) ? 'disliked' : ''}"
+                        onclick="toggleCommentReaction(${c.id}, 'dislike')"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="${dislikedComments.has(c.id) ? 'fas' : 'far'} fa-thumbs-down"></i>
+                        <span>${c.dislikes}</span>
+                    </button>
+
+                    ${c.can_delete ? `
+                    <button
+                        aria-label="Delete this comment"
+                        class="comment-delete-btn action-btn"
+                        onclick="deleteComment(${c.id}, ${postId})"
+                        data-comment-id="${c.id}"
+                    >
+                        <i aria-hidden="true" class="fas fa-trash-alt"></i>
+                    </button>` : ''}
+                </div>
+            </div>
+        `).join('');
+    } catch (err) {
+        container.innerHTML = `<p style="text-align:center; color:red;">Failed to load comments</p>`;
+        console.error(err);
+    }
+}
+
+function toggleCommentReaction(commentId, type) {
+    const likeBtn = document.querySelector(`.comment-like-btn[data-comment-id="${commentId}"]`);
+    const dislikeBtn = document.querySelector(`.comment-dislike-btn[data-comment-id="${commentId}"]`);
+
+    if (likeBtn) likeBtn.disabled = true;
+    if (dislikeBtn) dislikeBtn.disabled = true;
+
+    fetch(`/Ask/comment/${commentId}/${type}/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify({ action: type })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            if (type === 'like') {
+                if (data.active) likedComments.add(commentId);
+                else likedComments.delete(commentId);
+                dislikedComments.delete(commentId);
+            } else if (type === 'dislike') {
+                if (data.active) dislikedComments.add(commentId);
+                else dislikedComments.delete(commentId);
+                likedComments.delete(commentId);
+            }
+
+            updateCommentUI(commentId, data.likes_count, data.dislikes_count);
+            showNotification(data.message || 'Updated', 'success');
+        } else {
+            showNotification(data.message || 'Could not update reaction', 'error');
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        showNotification('Unexpected error', 'error');
+    })
+    .finally(() => {
+        if (likeBtn) likeBtn.disabled = false;
+        if (dislikeBtn) dislikeBtn.disabled = false;
+    });
+}
+
+function updateCommentUI(commentId, likesCount, dislikesCount) {
+    const likeBtn = document.querySelector(`.comment-like-btn[data-comment-id="${commentId}"]`);
+    const dislikeBtn = document.querySelector(`.comment-dislike-btn[data-comment-id="${commentId}"]`);
+
+    if (likeBtn) {
+        const icon = likeBtn.querySelector('i');
+        likeBtn.querySelector('span').textContent = likesCount;
+        const isLiked = likedComments.has(commentId);
+        likeBtn.classList.toggle('liked', isLiked);
+        icon.classList.toggle('fas', isLiked);
+        icon.classList.toggle('far', !isLiked);
+        likeBtn.setAttribute('aria-pressed', isLiked ? 'true' : 'false');
+    }
+
+    if (dislikeBtn) {
+        const icon = dislikeBtn.querySelector('i');
+        dislikeBtn.querySelector('span').textContent = dislikesCount;
+        const isDisliked = dislikedComments.has(commentId);
+        dislikeBtn.classList.toggle('disliked', isDisliked);
+        icon.classList.toggle('fas', isDisliked);
+        icon.classList.toggle('far', !isDisliked);
+        dislikeBtn.setAttribute('aria-pressed', isDisliked ? 'true' : 'false');
+    }
+}
+async function postComment(postId) {
+    const textarea = document.getElementById(`newCommentText-${postId}`);
+    const content = textarea.value.trim();
+    if (!content) return showNotification('Comment cannot be empty', 'error');
+
+    try {
+        const response = await fetch(`/Ask/post/${postId}/comment/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: new URLSearchParams({ content })
+        });
+
+        if (!response.ok) throw new Error('Failed to post comment');
+        textarea.value = '';
+
+        // reload comment list
+        await loadComments(postId);
+
+        // ðŸ”¥ increment comment count in UI
+        const btn = document.querySelector(`.comment-btn[onclick*="${postId}"] span`);
+        if (btn) btn.textContent = parseInt(btn.textContent, 10) + 1;
+
+        showNotification('Comment posted successfully', 'success');
+    } catch (err) {
+        showNotification('Error posting comment', 'error');
+        console.error(err);
+    }
+}
+
+async function deleteComment(commentId, postId) {
+    if (!confirm("Are you sure you want to delete this comment?")) return;
+
+    try {
+        const response = await fetch(`/Ask/comment/${commentId}/`, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': getCookie('csrftoken') }
+        });
+
+        const data = await response.json();
+
+        if (data.status === 'success') {
+            document.getElementById(`comment-${commentId}`).remove();
+
+            // ðŸ”¥ decrement comment count in UI
+            const btn = document.querySelector(`.comment-btn[onclick*="${postId}"] span`);
+            if (btn) btn.textContent = Math.max(0, parseInt(btn.textContent, 10) - 1);
+
+            showNotification('Comment deleted successfully', 'success');
+        } else {
+            showNotification(data.message || 'Failed to delete comment', 'error');
+        }
+    } catch (err) {
+        console.error(err);
+        showNotification('An unexpected error occurred', 'error');
+    }
+}
+</script>
+{% endblock %}

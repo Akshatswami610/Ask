@@ -1,0 +1,263 @@
+{% extends 'Ask/prelogin_basic.html' %}
+{% block title %}Team - Ask{% endblock %}
+{% block content %}
+<div class="team-container">
+    <div class="team-card">
+        <h1>Meet the Team</h1>
+        <div class="team-intro">
+            <p>Our passionate team of experts is dedicated to building the best knowledge-sharing platform. Meet the people behind Ask.</p>
+        </div>
+        <div class="team-grid">
+            <div class="team-member">
+                <div class="member-photo">
+                    <i class="fas fa-user-circle"></i>
+                </div>
+                <div class="member-info">
+                    <h3>Akshat Swami</h3>
+                    <p class="role">Founder & CEO</p>
+                    <p class="description">Visionary leader with 10+ years in tech, passionate about democratizing knowledge access.</p>
+                    <div class="social-links">
+                        <a href="https://www.linkedin.com/in/akshatswami/" target="_blank"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://github.com/Akshatswami610" target="_blank"><i class="fab fa-github"></i></a>
+                        <a href="mailto:akshatswami0610@gmail.com" target="_blank"><i class="fas fa-envelope" ></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="join-team">
+            <h2>Want to Join Our Team?</h2>
+            <p>We're always looking for talented individuals who share our passion for knowledge sharing.</p>
+            <a href="{% url 'contact' %}" class="join-btn">Get in Touch</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.team-container {
+    padding: 40px 20px;
+    max-width: 1000px;
+    margin: 0 auto;
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+}
+
+.team-card {
+    background: rgba(26, 26, 26, 0.9);
+    border: 1px solid var(--border-color);
+    border-radius: 24px;
+    padding: 60px 50px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    width: 100%;
+    animation: slideUp 0.8s ease;
+}
+
+.team-card h1 {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 700;
+    font-size: 42px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.team-intro {
+    text-align: center;
+    margin-bottom: 50px;
+}
+
+.team-intro p {
+    font-size: 18px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.team-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 30px;
+    margin-bottom: 50px;
+}
+
+.team-member {
+    background: rgba(42, 42, 42, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 30px 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.team-member::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: var(--accent-gradient);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+}
+
+.team-member:hover::before {
+    transform: scaleX(1);
+}
+
+.team-member:hover {
+    background: rgba(42, 42, 42, 0.6);
+    transform: translateY(-8px);
+    box-shadow: 0 12px 30px rgba(30, 144, 255, 0.2);
+}
+
+.member-photo {
+    margin-bottom: 20px;
+}
+
+.member-photo i {
+    font-size: 80px;
+    color: var(--accent-blue);
+    opacity: 0.8;
+}
+
+.member-info h3 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 8px;
+}
+
+.member-info .role {
+    font-size: 16px;
+    color: var(--accent-blue);
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+.member-info .description {
+    font-size: 14px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.social-links {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: rgba(30, 144, 255, 0.1);
+    border: 1px solid rgba(30, 144, 255, 0.3);
+    border-radius: 8px;
+    color: var(--accent-blue);
+    text-decoration: none;
+    transition: all 0.3s ease;
+}
+
+.social-links a:hover {
+    background: var(--accent-blue);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.join-team {
+    text-align: center;
+    padding: 40px 20px;
+    background: rgba(30, 144, 255, 0.05);
+    border: 1px solid rgba(30, 144, 255, 0.1);
+    border-radius: 16px;
+}
+
+.join-team h2 {
+    font-size: 28px;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+}
+
+.join-team p {
+    font-size: 16px;
+    color: var(--text-secondary);
+    margin-bottom: 25px;
+}
+
+.join-btn {
+    display: inline-block;
+    background: var(--accent-gradient);
+    color: white;
+    text-decoration: none;
+    padding: 14px 32px;
+    border-radius: 25px;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    box-shadow: 0 8px 25px rgba(30, 144, 255, 0.3);
+}
+
+.join-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 35px rgba(30, 144, 255, 0.4);
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .team-card {
+        padding: 40px 30px;
+    }
+    
+    .team-card h1 {
+        font-size: 32px;
+    }
+    
+    .team-grid {
+        gap: 25px;
+        grid-template-columns: 1fr;
+    }
+    
+    .join-team {
+        padding: 30px 15px;
+    }
+}
+
+@media (max-width: 480px) {
+    .team-container {
+        padding: 20px 10px;
+    }
+    
+    .team-card {
+        padding: 30px 20px;
+    }
+    
+    .team-card h1 {
+        font-size: 28px;
+    }
+    
+    .team-intro p {
+        font-size: 16px;
+    }
+}
+</style>
+{% endblock %}

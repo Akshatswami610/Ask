@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ask{% endblock %}</title>
+
+    <!-- Preload critical resources -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" as="style">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style">
+
+    <!-- Critical CSS inline for immediate rendering -->
+    <style>
+        /* Standardized CSS variables across all pages */
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #1a1a1a;
+            --bg-tertiary: #2a2a2a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --accent-blue: #1e90ff;
+            --accent-purple: #8b5cf6;
+            --accent-gradient: linear-gradient(135deg, #1e90ff 0%, #8b5cf6 100%);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Standardized typography system */
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Immediate sidebar styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 80px;
+            height: 100vh;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 0;
+            z-index: 1000;
+        }
+
+        .main-content {
+            margin-left: 80px;
+            min-height: 100vh;
+            padding: 30px;
+        }
+
+        /* Hide loading overlay initially, show with JavaScript */
+        .loading-overlay {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .main-content {
+                margin-left: 60px;
+                padding: 20px;
+            }
+        }
+    </style>
+
+    <!-- Load external CSS asynchronously -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" media="print" onload="this.media='all'">
+
+    <!-- Fallback for browsers without JS -->
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    </noscript>
+</head>
+<body>
+    {% load static %}
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar" id="sidebar">
+        <a href="{% url 'home' %}" class="logo">Ask</a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">
+            <i class="fas fa-home"></i>
+        </a>
+        <a class="nav-item {% if request.resolver_match.url_name == 'chats' %}active{% endif %}"
+            href="{% url 'chat_with' username=request.user.username %}">
+            <i class="fas fa-comments"></i>
+        </a>
+
+        <a class="nav-item {% if request.resolver_match.url_name == 'leaderboard' %}active{% endif %}" href="{% url 'leaderboard' %}">
+            <i class="fas fa-trophy"></i>
+        </a>
+
+        <!-- About Button -->
+        <a class="nav-item {% if request.resolver_match.url_name == 'about' %}active{% endif %}" href="{% url 'about' %}">
+            <i class="fas fa-info-circle"></i>
+        </a>
+
+        <div class="profile-section" onmouseenter="showProfile()" onmouseleave="hideProfile()">
+            <button class="profile-btn">
+                <i class="fas fa-user"></i>
+            </button>
+            <div class="profile-dropdown" id="profileDropdown" onmouseenter="keepProfileOpen()" onmouseleave="hideProfile()">
+                <a class="dropdown-item" href="{% url 'profile' %}">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a class="dropdown-item" href="{% url 'myactivity' %}">
+                    <i class="fas fa-chart-line"></i> My Activity
+                </a>
+                <form method="POST" action="{% url 'logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="dropdown-item">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Load non-critical CSS after page load -->
+    <style id="enhanced-styles" media="none">
+        /* Enhanced styles loaded after initial render */
+        body {
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+        }
+
+        .sidebar {
+            background: linear-gradient(180deg, rgba(26, 26, 26, 0.95) 0%, rgba(10, 10, 10, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            transition: width 0.3s ease;
+        }
+
+        .logo {
+            /* Remove position absolute */
+            position: relative; /* or static */
+            left: auto;
+            margin-bottom: 30px; /* spacing from top */
+            font-size: 28px;
+            font-weight: 700;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            text-align: center;
+            display: block;
+            width: 100%;
+        }
+        .logo:hover {
+            transform: scale(1.05);
+        }
+        .nav-item {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+            position: relative;
+            backdrop-filter: blur(10px);
+            text-decoration: none;
+            font-size: 18px;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(30, 144, 255, 0.1);
+            color: var(--accent-blue);
+            transform: translateX(3px);
+            box-shadow: 0 4px 15px rgba(30, 144, 255, 0.2);
+            text-decoration: none;
+        }
+
+        .nav-item.active {
+            background: var(--accent-gradient);
+            color: white;
+        }
+
+        /* PROFILE STYLES */
+        .profile-section {
+            margin-top: auto;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .profile-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(30, 144, 255, 0.3);
+        }
+
+        .profile-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(30, 144, 255, 0.4);
+        }
+
+        .profile-dropdown {
+            position: absolute;
+            left: 65px;
+            bottom: 0;
+            background: rgba(42, 42, 42, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px 0;
+            min-width: 180px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.9);
+            transition: all 0.2s ease;
+        }
+
+        .profile-dropdown.visible {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .dropdown-item:hover {
+            background-color: rgba(30, 144, 255, 0.1);
+            color: var(--accent-blue);
+            transform: translateX(3px);
+            text-decoration: none;
+        }
+
+        /* Standardized header typography */
+        .header h2 {
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-weight: 700;
+            font-size: 28px;
+            margin: 0;
+        }
+
+        /* Responsive typography improvements */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 60px;
+            }
+            .logo {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+            .nav-item {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            .profile-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            .main-content {
+                margin-left: 60px;
+                padding: 20px;
+            }
+            .header h2 {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h2 {
+                font-size: 20px;
+            }
+            body {
+                font-size: 13px;
+            }
+        }
+
+        /* Additional styles that child pages might need */
+        {% block css %}{% endblock %}
+    </style>
+
+    <script>
+        // Apply enhanced styles after DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('enhanced-styles').media = 'all';
+        });
+
+        // PROFILE DROPDOWN FUNCTIONS
+        let profileTimeout;
+
+        function showProfile() {
+            clearTimeout(profileTimeout);
+            document.getElementById('profileDropdown').classList.add('visible');
+        }
+
+        function hideProfile() {
+            profileTimeout = setTimeout(function() {
+                document.getElementById('profileDropdown').classList.remove('visible');
+            }, 200);
+        }
+
+        function keepProfileOpen() {
+            clearTimeout(profileTimeout);
+        }
+    </script>
+
+    <!-- Load Bootstrap JS asynchronously -->
+    <script async src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Additional JavaScript that child pages might need -->
+    {% block js %}{% endblock %}
+</body>
+</html>
